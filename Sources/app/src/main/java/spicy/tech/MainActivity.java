@@ -134,6 +134,10 @@ public class MainActivity extends Activity {
         android.widget.Button scanButton = findViewById(R.id.polar_scan_id);
         spicy.tech.ble.DeviceScannerUI scannerUI = new spicy.tech.ble.DeviceScannerUI(this, polarConnection, scanButton);
 
+        spicy.tech.concept2.Concept2Connection concept2Connection = new spicy.tech.concept2.Concept2Connection();
+        android.widget.Button concept2ScanButton = findViewById(R.id.concept2_scan_id);
+        spicy.tech.ble.DeviceScannerUI concept2ScannerUI = new spicy.tech.ble.DeviceScannerUI(this, concept2Connection, concept2ScanButton);
+
         polarConnection.setConnectionListener(new spicy.tech.ble.ConnectionListener() {
             @Override
             public void onDeviceConnected(String deviceName) {
