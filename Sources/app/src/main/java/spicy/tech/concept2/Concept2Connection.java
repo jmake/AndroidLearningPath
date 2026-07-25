@@ -18,6 +18,9 @@ import io.reactivex.rxjava3.core.Observable;
  *    - Time elapsed: bytes 0-2 (LSB first) * 0.01
  *    - Distance: bytes 3-5 (LSB first) * 0.1
  * 3. Create real-time 2D plots for the data streaming.
+ *
+ * 4. See for details 
+ * 'https://github.com/jmake/GlitchBackUp/blob/main/SpyciTech-2025-08-28/Concept2/connection_e.html'
  */
 public class Concept2Connection implements DeviceConnection {
 
