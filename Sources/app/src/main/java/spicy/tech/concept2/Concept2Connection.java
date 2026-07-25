@@ -56,10 +56,19 @@ public class Concept2Connection implements DeviceConnection {
     private BleGattManager bleGattManager;
     private String currentDeviceName = "Unknown PM5";
     private final Concept2Logger dataLogger = new Concept2Logger();
+    private final Concept2Manager concept2Manager = new Concept2Manager();
     private TextView concept2TextView;
+    private TextView timeTextView;
+    private TextView distanceTextView;
 
-    public void onCreate(TextView textView) {
-        this.concept2TextView = textView;
+    public Concept2Manager getConcept2Manager() {
+        return concept2Manager;
+    }
+
+    public void onCreate(TextView loggerView, TextView timeView, TextView distanceView) {
+        this.concept2TextView = loggerView;
+        this.timeTextView = timeView;
+        this.distanceTextView = distanceView;
     }
 
     private void uiLog(String msg) {
@@ -109,11 +118,14 @@ public class Concept2Connection implements DeviceConnection {
                     double timeElapsed = ( (value[0] & 0xFF) + ((value[1] & 0xFF) << 8) + ((value[2] & 0xFF) << 16) ) * 0.01;
                     double distance = ( (value[3] & 0xFF) + ((value[4] & 0xFF) << 8) + ((value[5] & 0xFF) << 16) ) * 0.1;
                     Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
-                    dataLogger.writeArray(new double[]{System.currentTimeMillis(), timeElapsed, distance});
+                    long currentMillis = System.currentTimeMillis();
+                    dataLogger.writeArray(new double[]{currentMillis, timeElapsed, distance});
+                    concept2Manager.addRawData(currentMillis, timeElapsed, distance);
 
-                    if (concept2TextView != null && context instanceof android.app.Activity) {
+                    if (context instanceof android.app.Activity) {
                         ((android.app.Activity) context).runOnUiThread(() -> {
-                            concept2TextView.setText(String.format(java.util.Locale.US, "PM5: %.2fs | %.1fm", timeElapsed, distance));
+                            if (timeTextView != null) timeTextView.setText(String.format(java.util.Locale.US, "Time: %.2fs", timeElapsed));
+                            if (distanceTextView != null) distanceTextView.setText(String.format(java.util.Locale.US, "Dist: %.1fm", distance));
                         });
                     }
                 }

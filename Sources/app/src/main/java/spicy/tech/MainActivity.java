@@ -138,9 +138,41 @@ public class MainActivity extends Activity {
 
         spicy.tech.concept2.Concept2Connection concept2Connection = new spicy.tech.concept2.Concept2Connection(this);
         TextView concept2LoggerView = findViewById(R.id.concept2_logger_id);
-        concept2Connection.onCreate(concept2LoggerView);
+        TextView concept2TimeView = findViewById(R.id.concept2_time_id);
+        TextView concept2DistanceView = findViewById(R.id.concept2_distance_id);
+        concept2Connection.onCreate(concept2LoggerView, concept2TimeView, concept2DistanceView);
         android.widget.Button concept2ScanButton = findViewById(R.id.concept2_scan_id);
         spicy.tech.ble.DeviceScannerUI concept2ScannerUI = new spicy.tech.ble.DeviceScannerUI(this, concept2Connection, concept2ScanButton);
+
+        concept2Connection.getConcept2Manager().setDrawListener(() -> {
+            spicy.tech.plotter.GraphSurfaceView gv = findViewById(R.id.concept2_surface_id);
+            if (gv != null) gv.requestDraw();
+        });
+
+        concept2Connection.setConnectionListener(new spicy.tech.ble.ConnectionListener() {
+            @Override
+            public void onDeviceConnected(String deviceName) {
+                concept2ScannerUI.onDeviceConnected(deviceName);
+                runOnUiThread(() -> {
+                    spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.concept2_surface_id);
+                    if (graphView != null) {
+                        graphView.setFunctionView(concept2Connection.getConcept2Manager().timeBuffer.getAsFunctionView());
+                        graphView.resetGraph();
+                    }
+                });
+            }
+
+            @Override
+            public void onDeviceDisconnected() {
+                concept2ScannerUI.onDeviceDisconnected();
+                runOnUiThread(() -> {
+                    spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.concept2_surface_id);
+                    if (graphView != null) {
+                        graphView.setFunctionView(new spicy.tech.plotter.FunctionView(x -> 0f, -1f, 1f, android.graphics.Color.TRANSPARENT));
+                    }
+                });
+            }
+        });
 
         polarConnection.setConnectionListener(new spicy.tech.ble.ConnectionListener() {
             @Override

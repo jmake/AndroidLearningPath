@@ -1,0 +1,24 @@
+package spicy.tech.concept2;
+
+public class Concept2Manager {
+    public final spicy.tech.plotter.DataBuffer timeBuffer = new spicy.tech.plotter.DataBuffer("TIME", 5f, 1800, 0f, 1000f, android.graphics.Color.BLACK);
+    public final spicy.tech.plotter.DataBuffer distanceBuffer = new spicy.tech.plotter.DataBuffer("DIST", 5f, 1800, 0f, 2000f, android.graphics.Color.BLACK);
+
+    public interface DrawListener {
+        void requestDraw();
+    }
+    
+    private DrawListener drawListener;
+    
+    public void setDrawListener(DrawListener listener) { 
+        this.drawListener = listener; 
+    }
+
+    public void addRawData(long timestamp, double timeElapsed, double distance) {
+        timeBuffer.addData((float)timeElapsed, (float)timeElapsed);
+        distanceBuffer.addData((float)timeElapsed, (float)distance);
+        if (drawListener != null) {
+            drawListener.requestDraw();
+        }
+    }
+}
