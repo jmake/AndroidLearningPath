@@ -59,16 +59,38 @@
         android:layout_weight="35"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/body_id"
+        <spicy.tech.plotter.GraphSurfaceView
+            android:id="@+id/concept2_surface_id" 
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="8"
-            android:text="Body"
-            android:gravity="center"
-            android:textSize="16sp" 
-            android:background="#FFFFFFFF" 
+            android:layout_weight="9"
+            android:background="#5d00ff00" 
         />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/concept2_time_id"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Time Data"
+            />
+
+            <TextView
+                android:id="@+id/concept2_distance_id"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Distance Data"
+            />
+        </LinearLayout>
 
     </LinearLayout>
 
@@ -80,7 +102,7 @@
         android:orientation="vertical">
 
         <spicy.tech.plotter.GraphSurfaceView
-            android:id="@+id/surface_id" 
+            android:id="@+id/polar_surface_id" 
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="9"
@@ -94,7 +116,7 @@
             android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/hr_text_id"
+                android:id="@+id/polar_hr_id"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -103,7 +125,7 @@
             />
 
             <TextView
-                android:id="@+id/acc_text_id"
+                android:id="@+id/polar_acc_id"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -143,15 +165,37 @@
             />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/footer_id"
+        <LinearLayout
+            android:id="@+id/group_logger_id"
             android:layout_width="match_parent"
             android:layout_height="80dp"
-            android:text="Footer"
-            android:gravity="center"
-            android:textSize="16sp"
-            android:background="#FF0000FF" 
-        />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/polar_logger_id"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Polar Log"
+                android:gravity="center"
+                android:textSize="8sp"
+                android:background="#FF0000FF" />
+
+            <TextView
+                android:id="@+id/concept2_logger_id"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Concept2 Log"
+                android:gravity="center"
+                android:textSize="10sp"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:background="#FF00AA00" />
+        </LinearLayout>
     </LinearLayout>
 
 

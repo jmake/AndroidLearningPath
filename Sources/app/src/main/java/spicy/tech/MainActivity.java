@@ -70,23 +70,23 @@ public class MainActivity extends Activity {
     private void LayoutOnCreate() {
         setContentView(R.layout.activity_main);
 
-        textViewBody = findViewById(R.id.body_id);
+        textViewBody = findViewById(R.id.polar_logger_id);
         // String msg = "Ready ...";
         // textViewBody.setText(msg);
 
-        textViewFooter = findViewById(R.id.footer_id);
+        textViewFooter = null;
     }
 
     private void ResetButtonOnCreate() {
         android.widget.Button resetButton = findViewById(R.id.button_reset);
-        spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.surface_id);
+        spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
         resetButton.setOnClickListener(v -> graphView.resetGraph());
     }
 
     private int graphState = 0;
     private void ToggleButtonOnCreate() {
         android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
-        spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.surface_id);
+        spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
         
         toggleButton.setOnClickListener(v -> {
             graphState = (graphState + 1) % 3;
@@ -122,19 +122,21 @@ public class MainActivity extends Activity {
     private void PolarConnectionOnCreate() {
         polarConnection = new PolarConnection(this);
         
-        TextView textViewAcc = findViewById(R.id.acc_text_id);
-        TextView textViewHr = findViewById(R.id.hr_text_id);
+        TextView textViewAcc = findViewById(R.id.polar_acc_id);
+        TextView textViewHr = findViewById(R.id.polar_hr_id);
         polarConnection.onCreate(textViewBody, textViewAcc, textViewHr);
         
         polarConnection.getPolarManager().setDrawListener(() -> {
-            spicy.tech.plotter.GraphSurfaceView gv = findViewById(R.id.surface_id);
+            spicy.tech.plotter.GraphSurfaceView gv = findViewById(R.id.polar_surface_id);
             if (gv != null) gv.requestDraw();
         });
 
         android.widget.Button scanButton = findViewById(R.id.polar_scan_id);
         spicy.tech.ble.DeviceScannerUI scannerUI = new spicy.tech.ble.DeviceScannerUI(this, polarConnection, scanButton);
 
-        spicy.tech.concept2.Concept2Connection concept2Connection = new spicy.tech.concept2.Concept2Connection();
+        spicy.tech.concept2.Concept2Connection concept2Connection = new spicy.tech.concept2.Concept2Connection(this);
+        TextView concept2LoggerView = findViewById(R.id.concept2_logger_id);
+        concept2Connection.onCreate(concept2LoggerView);
         android.widget.Button concept2ScanButton = findViewById(R.id.concept2_scan_id);
         spicy.tech.ble.DeviceScannerUI concept2ScannerUI = new spicy.tech.ble.DeviceScannerUI(this, concept2Connection, concept2ScanButton);
 
@@ -146,7 +148,7 @@ public class MainActivity extends Activity {
                     graphState = 1;
                     android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
                     toggleButton.setText("Toggle Graph: HR");
-                    spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.surface_id);
+                    spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
                     graphView.setFunctionView(polarConnection.getPolarManager().hrBuffer.getAsFunctionView());
                     graphView.resetGraph();
                 });
@@ -159,7 +161,7 @@ public class MainActivity extends Activity {
                     graphState = 0;
                     android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
                     toggleButton.setText("Toggle Graph: Math");
-                    spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.surface_id);
+                    spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
                     graphView.setFunctionView(new spicy.tech.plotter.SyntheticECGView());
                 });
             }

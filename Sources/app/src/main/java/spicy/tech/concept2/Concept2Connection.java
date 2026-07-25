@@ -1,5 +1,24 @@
 package spicy.tech.concept2;
 
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanFilter;
+import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
+import android.content.Context;
+import android.widget.TextView;
+import android.os.ParcelUuid;
+import android.util.Log;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import spicy.tech.ble.BleGattManager;
 import spicy.tech.ble.DeviceConnection;
 import spicy.tech.ble.ConnectionListener;
 import spicy.tech.ble.DeviceInfo;
@@ -24,24 +43,144 @@ import io.reactivex.rxjava3.core.Observable;
  */
 public class Concept2Connection implements DeviceConnection {
 
-    @Override
-    public void setConnectionListener(ConnectionListener listener) {
-        // Do nothing for now
+    private static final String TAG = "Concept2Connection";
+    public static final UUID C2_BASE_SERVICE_UUID = UUID.fromString("ce060000-43e5-11e4-916c-0800200c9a66");
+    public static final UUID C2_ROWING_SERVICE_UUID = UUID.fromString("ce060030-43e5-11e4-916c-0800200c9a66");
+    public static final UUID C2_ROWING_STATUS_CHAR_UUID = UUID.fromString("ce060031-43e5-11e4-916c-0800200c9a66");
+
+    private final Context context;
+    private ConnectionListener listener;
+    private BluetoothAdapter bluetoothAdapter;
+    private BluetoothLeScanner bleScanner;
+    private BleGattManager bleGattManager;
+    private String currentDeviceName = "Unknown PM5";
+    private final Concept2Logger dataLogger = new Concept2Logger();
+    private TextView concept2TextView;
+
+    public void onCreate(TextView textView) {
+        this.concept2TextView = textView;
+    }
+
+    private void uiLog(String msg) {
+        Log.d(TAG, msg);
+        if (concept2TextView != null && context instanceof android.app.Activity) {
+            ((android.app.Activity) context).runOnUiThread(() -> {
+                concept2TextView.setText(msg);
+                concept2TextView.setSelected(true);
+            });
+        }
+    }
+
+    public Concept2Connection(Context context) {
+        this.context = context;
+        BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+        if (bluetoothManager != null) {
+            bluetoothAdapter = bluetoothManager.getAdapter();
+            if (bluetoothAdapter != null) {
+                bleScanner = bluetoothAdapter.getBluetoothLeScanner();
+            }
+        }
+        bleGattManager = new BleGattManager(context, TAG);
+        bleGattManager.setGattListener(new BleGattManager.GattListener() {
+            @Override
+            public void onConnected() {
+                uiLog("Connected to GATT server");
+                dataLogger.open(context, "Concept2Data_" + System.currentTimeMillis());
+                if (listener != null) listener.onDeviceConnected(currentDeviceName);
+            }
+
+            @Override
+            public void onDisconnected() {
+                uiLog("Disconnected from GATT server");
+                dataLogger.close();
+                if (listener != null) listener.onDeviceDisconnected();
+            }
+
+            @Override
+            public void onServicesDiscovered() {
+                uiLog("Services discovered, subscribing to Rowing Status...");
+                bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_ROWING_STATUS_CHAR_UUID);
+            }
+
+            @Override
+            public void onCharacteristicChanged(UUID characteristicUuid, byte[] value) {
+                if (characteristicUuid.equals(C2_ROWING_STATUS_CHAR_UUID) && value != null && value.length >= 6) {
+                    double timeElapsed = ( (value[0] & 0xFF) + ((value[1] & 0xFF) << 8) + ((value[2] & 0xFF) << 16) ) * 0.01;
+                    double distance = ( (value[3] & 0xFF) + ((value[4] & 0xFF) << 8) + ((value[5] & 0xFF) << 16) ) * 0.1;
+                    Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
+                    dataLogger.writeArray(new double[]{timeElapsed, distance});
+
+                    if (concept2TextView != null && context instanceof android.app.Activity) {
+                        ((android.app.Activity) context).runOnUiThread(() -> {
+                            concept2TextView.setText(String.format(java.util.Locale.US, "PM5: %.2fs | %.1fm", timeElapsed, distance));
+                        });
+                    }
+                }
+            }
+        });
     }
 
     @Override
+    public void setConnectionListener(ConnectionListener listener) {
+        this.listener = listener;
+    }
+
+    @SuppressLint("MissingPermission")
+    @Override
     public Observable<DeviceInfo> searchForDevice() {
-        android.util.Log.d("Concept2Connection", "hi");
-        return Observable.empty();
+        uiLog("Starting Concept2 BLE Scan...");
+        
+        if (bleScanner == null) {
+            return Observable.error(new IllegalStateException("Bluetooth LE Scanner not available"));
+        }
+
+        return Observable.create(emitter -> {
+            ScanCallback scanCallback = new ScanCallback() {
+                @Override
+                public void onScanResult(int callbackType, ScanResult result) {
+                    BluetoothDevice device = result.getDevice();
+                    String name = device.getName() != null ? device.getName() : "Unknown PM5";
+                    String address = device.getAddress();
+                    uiLog("Found Device: " + name + " - " + address);
+                    emitter.onNext(new DeviceInfo(address, name));
+                }
+
+                @Override
+                public void onScanFailed(int errorCode) {
+                    Log.e(TAG, "Scan failed with error: " + errorCode);
+                    uiLog("Scan failed: " + errorCode);
+                    emitter.onError(new RuntimeException("BLE Scan Failed: " + errorCode));
+                }
+            };
+
+            List<ScanFilter> filters = new ArrayList<>();
+            filters.add(new ScanFilter.Builder().setServiceUuid(new ParcelUuid(C2_BASE_SERVICE_UUID)).build());
+
+            ScanSettings settings = new ScanSettings.Builder()
+                    .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                    .build();
+
+            bleScanner.startScan(filters, settings, scanCallback);
+
+            emitter.setCancellable(() -> {
+                uiLog("Stopping Concept2 BLE Scan...");
+                bleScanner.stopScan(scanCallback);
+            });
+        });
     }
 
     @Override
     public void connectToSelectedDevice(String selectedDeviceId) {
-        // Do nothing for now
+        if (bluetoothAdapter == null || bleGattManager == null) return;
+        BluetoothDevice device = bluetoothAdapter.getRemoteDevice(selectedDeviceId);
+        currentDeviceName = device.getName() != null ? device.getName() : "Unknown PM5";
+        bleGattManager.connect(device);
     }
 
     @Override
     public void disconnect() {
-        // Do nothing for now
+        if (bleGattManager != null) {
+            bleGattManager.disconnect();
+        }
     }
 }
