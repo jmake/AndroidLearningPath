@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.concept2_surface_id);
                     if (graphView != null) {
-                        graphView.setFunctionView(concept2Connection.getConcept2Manager().timeBuffer.getAsFunctionView());
+                        graphView.setFunctionView(concept2Connection.getConcept2Manager().distanceBuffer.getAsFunctionView());
                         graphView.resetGraph();
                     }
                 });
