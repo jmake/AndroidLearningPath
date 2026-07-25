@@ -16,14 +16,16 @@ public class DeviceScannerUI implements ConnectionListener {
     private static final String TAG = "DeviceScannerUI";
     private boolean isConnected = false;
     private String connectedDeviceName = "";
+    private final String defaultText;
 
     public DeviceScannerUI(Activity activity, DeviceConnection deviceConnection, Button scanButton) {
         this.activity = activity;
         this.deviceConnection = deviceConnection;
         this.scanButton = scanButton;
+        this.defaultText = scanButton.getText().toString();
 
         deviceConnection.setConnectionListener(this);
-        setButtonState(true, Color.BLUE, "Scan Devices");
+        setButtonState(true, Color.BLUE, defaultText);
 
         scanButton.setOnClickListener(v -> {
             try {
@@ -37,7 +39,7 @@ public class DeviceScannerUI implements ConnectionListener {
             } catch (Exception e) {
                 Log.e(TAG, "Exception during scan/disconnect", e);
                 android.widget.Toast.makeText(activity, "Error: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
-                setButtonState(true, isConnected ? Color.RED : Color.BLUE, isConnected ? "Disconnect (" + connectedDeviceName + ")" : "Scan Devices");
+                setButtonState(true, isConnected ? Color.RED : Color.BLUE, isConnected ? "Disconnect (" + connectedDeviceName + ")" : defaultText);
             }
         });
     }
@@ -94,7 +96,7 @@ public class DeviceScannerUI implements ConnectionListener {
 
         dialog.setOnDismissListener(d -> {
             scanDisposable.dispose();
-            setButtonState(true, Color.BLUE, "Scan Devices");
+            setButtonState(true, Color.BLUE, defaultText);
         });
     }
 
@@ -108,6 +110,6 @@ public class DeviceScannerUI implements ConnectionListener {
     @Override
     public void onDeviceDisconnected() {
         isConnected = false;
-        setButtonState(true, Color.BLUE, "Scan Devices");
+        setButtonState(true, Color.BLUE, defaultText);
     }
 }
