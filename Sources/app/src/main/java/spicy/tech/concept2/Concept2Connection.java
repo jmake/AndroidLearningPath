@@ -36,6 +36,7 @@ import io.reactivex.rxjava3.core.Observable;
  *    - Payload is Uint8Array
  *    - Time elapsed: bytes 0-2 (LSB first) * 0.01
  *    - Distance: bytes 3-5 (LSB first) * 0.1
+ *    - Log Format: [Android_Timestamp, Concept2_RawTime, Distance]
  * 3. Create real-time 2D plots for the data streaming.
  *
  * 4. See for details
@@ -108,7 +109,7 @@ public class Concept2Connection implements DeviceConnection {
                     double timeElapsed = ( (value[0] & 0xFF) + ((value[1] & 0xFF) << 8) + ((value[2] & 0xFF) << 16) ) * 0.01;
                     double distance = ( (value[3] & 0xFF) + ((value[4] & 0xFF) << 8) + ((value[5] & 0xFF) << 16) ) * 0.1;
                     Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
-                    dataLogger.writeArray(new double[]{timeElapsed, distance});
+                    dataLogger.writeArray(new double[]{System.currentTimeMillis(), timeElapsed, distance});
 
                     if (concept2TextView != null && context instanceof android.app.Activity) {
                         ((android.app.Activity) context).runOnUiThread(() -> {
