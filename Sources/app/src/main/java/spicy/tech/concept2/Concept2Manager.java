@@ -19,6 +19,14 @@ public class Concept2Manager {
         this.drawListener = listener; 
     }
 
+    public void clearBuffers() {
+        timeBuffer.clear();
+        distanceBuffer.clear();
+        if (drawListener != null) {
+            drawListener.requestDraw();
+        }
+    }
+
     public void addRawData(long timestamp, double timeElapsed, double distance) {
         timeBuffer.addData((float)timeElapsed, (float)timeElapsed);
         distanceBuffer.addData((float)timeElapsed, (float)distance);

@@ -67,6 +67,9 @@ public class BleGattManager {
         }
         commandQueue.clear();
         commandQueueBusy = false;
+        if (gattListener != null) {
+            gattListener.onDisconnected();
+        }
     }
 
     @SuppressLint("MissingPermission")

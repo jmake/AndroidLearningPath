@@ -153,6 +153,7 @@ public class MainActivity extends Activity {
             @Override
             public void onDeviceConnected(String deviceName) {
                 concept2ScannerUI.onDeviceConnected(deviceName);
+                concept2Connection.getConcept2Manager().clearBuffers();
                 runOnUiThread(() -> {
                     spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.concept2_surface_id);
                     if (graphView != null) {
@@ -165,12 +166,6 @@ public class MainActivity extends Activity {
             @Override
             public void onDeviceDisconnected() {
                 concept2ScannerUI.onDeviceDisconnected();
-                runOnUiThread(() -> {
-                    spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.concept2_surface_id);
-                    if (graphView != null) {
-                        graphView.setFunctionView(new spicy.tech.plotter.FunctionView(x -> 0f, -1f, 1f, android.graphics.Color.TRANSPARENT));
-                    }
-                });
             }
         });
 

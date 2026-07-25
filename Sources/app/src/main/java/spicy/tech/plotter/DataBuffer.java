@@ -41,6 +41,11 @@ public class DataBuffer {
         }
     }
 
+    public synchronized void clear() {
+        size = 0;
+        head = 0;
+    }
+
     public synchronized float getValueAtTime(float time) {
         if (size == 0) return 0f;
 
