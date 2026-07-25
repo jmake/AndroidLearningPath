@@ -173,6 +173,10 @@ public class PolarManager extends PolarManagerBase {
                                 }
                                 if (lastSampleData != null) {
                                     LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));
+                                    if (viewAccColor != null) {
+                                        int color = spicy.tech.polar.AccColorMapper.mapToColor(lastSampleData[1], lastSampleData[2], lastSampleData[3]);
+                                        viewAccColor.post(() -> viewAccColor.setBackgroundColor(color));
+                                    }
                                     if (drawListener != null) drawListener.requestDraw();
                                 }
                                 accLogger.flush();
@@ -276,6 +280,10 @@ public class PolarManager extends PolarManagerBase {
                                     }
                                     if (lastSampleData != null) {
                                         LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));
+                                        if (viewAccColor != null) {
+                                            int color = spicy.tech.polar.AccColorMapper.mapToColor(lastSampleData[1], lastSampleData[2], lastSampleData[3]);
+                                            viewAccColor.post(() -> viewAccColor.setBackgroundColor(color));
+                                        }
                                         if (drawListener != null) drawListener.requestDraw();
                                     }
                                     accLogger.flush();

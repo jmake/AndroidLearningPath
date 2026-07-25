@@ -121,17 +121,33 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
+                android:textSize="8sp" 
                 android:text="HR Data"
             />
 
-            <TextView
-                android:id="@+id/polar_acc_id"
+            <View
+                android:id="@+id/polar_acc_color_id"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:background="#808080" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="ACC Data"
-            />
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/polar_acc_id"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="8sp" 
+                    android:text="ACC Data" 
+                />
+
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

@@ -30,6 +30,11 @@ public abstract class PolarManagerBase {
     protected TextView textView = null;
     protected TextView textViewAcc = null;
     protected TextView textViewHr = null;
+    protected android.view.View viewAccColor = null;
+
+    public void setViewAccColor(android.view.View view) {
+        this.viewAccColor = view;
+    }
 
     public PolarManagerBase(Context context) {
         this.context = context;

@@ -128,6 +128,11 @@ public class MainActivity extends Activity {
         TextView textViewHr = findViewById(R.id.polar_hr_id);
         polarConnection.onCreate(textViewBody, textViewAcc, textViewHr);
         
+        android.view.View viewAccColor = findViewById(R.id.polar_acc_color_id);
+        if (viewAccColor != null) {
+            polarConnection.getPolarManager().setViewAccColor(viewAccColor);
+        }
+        
         polarConnection.getPolarManager().setDrawListener(() -> {
             spicy.tech.plotter.GraphSurfaceView gv = findViewById(R.id.polar_surface_id);
             if (gv != null) gv.requestDraw();
