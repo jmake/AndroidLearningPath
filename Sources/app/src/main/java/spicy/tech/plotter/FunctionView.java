@@ -12,8 +12,14 @@ public class FunctionView {
         float getLatestTime();
     }
 
+    public interface BoundsProvider {
+        float getYMin();
+        float getYMax();
+    }
+
     private final Function function;
     private TimeProvider timeProvider = null;
+    private BoundsProvider boundsProvider = null;
     private final float yMin;
     private final float yMax;
     private final int color;
@@ -33,6 +39,10 @@ public class FunctionView {
 */
     public void setTimeProvider(TimeProvider provider) {
         this.timeProvider = provider;
+    }
+
+    public void setBoundsProvider(BoundsProvider provider) {
+        this.boundsProvider = provider;
     }
 
     public float getTimeWindow() {
@@ -63,11 +73,11 @@ public class FunctionView {
     }
 
     public float getYMin() {
-        return yMin;
+        return boundsProvider != null ? boundsProvider.getYMin() : yMin;
     }
 
     public float getYMax() {
-        return yMax;
+        return boundsProvider != null ? boundsProvider.getYMax() : yMax;
     }
 
     public int getColor() {

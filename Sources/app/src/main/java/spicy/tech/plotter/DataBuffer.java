@@ -15,6 +15,11 @@ public class DataBuffer {
     private final float yMin;
     private final float yMax;
     private final int color;
+    private boolean autoScale = false;
+
+    public void setAutoScale(boolean autoScale) {
+        this.autoScale = autoScale;
+    }
 
     public DataBuffer(String name, float frequencyHz, int durationSeconds, float yMin, float yMax, int color) {
         this.name = name;
@@ -78,12 +83,43 @@ public class DataBuffer {
         return times[latestIndex];
     }
 
+    public synchronized float getDynamicMin() {
+        if (!autoScale || size == 0) return yMin;
+        float min = Float.MAX_VALUE;
+        for (int i = 0; i < size; i++) {
+            float v = values[(head - size + i + capacity) % capacity];
+            if (v < min) min = v;
+        }
+        return min == Float.MAX_VALUE ? yMin : min;
+    }
+
+    public synchronized float getDynamicMax() {
+        if (!autoScale || size == 0) return yMax;
+        float max = -Float.MAX_VALUE;
+        for (int i = 0; i < size; i++) {
+            float v = values[(head - size + i + capacity) % capacity];
+            if (v > max) max = v;
+        }
+        // Add a tiny buffer so lines don't clip precisely on the top edge
+        return max == -Float.MAX_VALUE ? yMax : max * 1.1f;
+    }
+
     private FunctionView cachedFunctionView = null;
 
     public synchronized FunctionView getAsFunctionView() {
         if (cachedFunctionView == null) {
             cachedFunctionView = new FunctionView(this::getValueAtTime, yMin, yMax, color);
             cachedFunctionView.setTimeProvider(this::getLatestTime);
+            cachedFunctionView.setBoundsProvider(new FunctionView.BoundsProvider() {
+                @Override
+                public float getYMin() {
+                    return getDynamicMin();
+                }
+                @Override
+                public float getYMax() {
+                    return getDynamicMax();
+                }
+            });
             cachedFunctionView.setTimeWindow(60.0f);
         }
         return cachedFunctionView;
