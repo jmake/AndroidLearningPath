@@ -173,9 +173,14 @@ public class PolarManager extends PolarManagerBase {
                                 }
                                 if (lastSampleData != null) {
                                     LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));
-                                    if (viewAccColor != null) {
-                                        int color = spicy.tech.polar.AccColorMapper.mapToColor(lastSampleData[1], lastSampleData[2], lastSampleData[3]);
-                                        viewAccColor.post(() -> viewAccColor.setBackgroundColor(color));
+                                    if (viewAccColor != null && samples.size() > 0) {
+                                        int step = Math.max(1, samples.size() / 10);
+                                        for (int i = 0; i < samples.size(); i += step) {
+                                            PolarAccelerometerData.PolarAccelerometerDataSample s = samples.get(i);
+                                            int color = spicy.tech.polar.AccColorMapper.mapToColor(s.getX(), s.getY(), s.getZ());
+                                            long delay = (i * 1000L) / samples.size();
+                                            viewAccColor.postDelayed(() -> viewAccColor.setBackgroundColor(color), delay);
+                                        }
                                     }
                                     if (drawListener != null) drawListener.requestDraw();
                                 }
@@ -280,9 +285,14 @@ public class PolarManager extends PolarManagerBase {
                                     }
                                     if (lastSampleData != null) {
                                         LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));
-                                        if (viewAccColor != null) {
-                                            int color = spicy.tech.polar.AccColorMapper.mapToColor(lastSampleData[1], lastSampleData[2], lastSampleData[3]);
-                                            viewAccColor.post(() -> viewAccColor.setBackgroundColor(color));
+                                        if (viewAccColor != null && samples.size() > 0) {
+                                            int step = Math.max(1, samples.size() / 10);
+                                            for (int i = 0; i < samples.size(); i += step) {
+                                                PolarAccelerometerData.PolarAccelerometerDataSample s = samples.get(i);
+                                                int color = spicy.tech.polar.AccColorMapper.mapToColor(s.getX(), s.getY(), s.getZ());
+                                                long delay = (i * 1000L) / samples.size();
+                                                viewAccColor.postDelayed(() -> viewAccColor.setBackgroundColor(color), delay);
+                                            }
                                         }
                                         if (drawListener != null) drawListener.requestDraw();
                                     }
