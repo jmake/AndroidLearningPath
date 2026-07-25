@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
     private void ToggleButtonOnCreate() {
         android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
         spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
+        graphView.setFunctionView(new spicy.tech.plotter.SyntheticECGView());
         
         toggleButton.setOnClickListener(v -> {
             graphState = (graphState + 1) % 3;

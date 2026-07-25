@@ -13,7 +13,7 @@ public class GraphSurfaceView extends SurfaceView implements SurfaceHolder.Callb
     private ScaleGestureDetector scaleDetector;
 
     //private FunctionView functionView = new SimplestView();
-    private FunctionView functionView = new SyntheticECGView();
+    private FunctionView functionView = new FunctionView(x -> 0f, -1f, 1f, android.graphics.Color.TRANSPARENT);
 
     public GraphSurfaceView(Context context) {
         super(context);
