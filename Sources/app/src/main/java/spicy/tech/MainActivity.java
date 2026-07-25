@@ -88,24 +88,25 @@ public class MainActivity extends Activity {
         android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
         spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
         graphView.setFunctionView(new spicy.tech.plotter.SyntheticECGView());
+        toggleButton.setText("Math >");
         
         toggleButton.setOnClickListener(v -> {
             graphState = (graphState + 1) % 3;
             
             if (polarConnection != null && polarConnection.getPolarManager() != null) {
                 if (graphState == 0) {
-                    toggleButton.setText("Toggle Graph: Math");
+                    toggleButton.setText("Math >");
                     graphView.setFunctionView(new spicy.tech.plotter.SyntheticECGView());
                 } else if (graphState == 1) {
-                    toggleButton.setText("Toggle Graph: HR");
+                    toggleButton.setText("HR >");
                     graphView.setFunctionView(polarConnection.getPolarManager().hrBuffer.getAsFunctionView());
                 } else if (graphState == 2) {
-                    toggleButton.setText("Toggle Graph: ACC");
+                    toggleButton.setText("ACC >");
                     graphView.setFunctionView(polarConnection.getPolarManager().accBuffer.getAsFunctionView());
                 }
             } else {
                 graphState = 0;
-                toggleButton.setText("Toggle Graph: Math (Connect Device First)");
+                toggleButton.setText("Math (Connect Device First) >");
                 graphView.setFunctionView(new spicy.tech.plotter.SyntheticECGView());
             }
         });
@@ -148,7 +149,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     graphState = 1;
                     android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
-                    toggleButton.setText("Toggle Graph: HR");
+                    toggleButton.setText("HR >");
                     spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
                     graphView.setFunctionView(polarConnection.getPolarManager().hrBuffer.getAsFunctionView());
                     graphView.resetGraph();
@@ -161,7 +162,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     graphState = 0;
                     android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
-                    toggleButton.setText("Toggle Graph: Math");
+                    toggleButton.setText("Math >");
                     spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
                     graphView.setFunctionView(new spicy.tech.plotter.SyntheticECGView());
                 });
