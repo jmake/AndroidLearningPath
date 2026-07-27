@@ -13,7 +13,7 @@
 | 2 | Speed | ... | False | Current speed | 2 bytes | 0.001 m/s |
 | 3 | Stroke Rate | ... | False | Cadence in strokes per minute | 1 byte | 1 spm |
 | 4 | Heartrate | ... | False | Current heartrate | 1 byte | 1 bpm |
-| 5 | Current Pace | ... | False | Current speed (time per 500m) | 2 bytes | 0.01 sec |
+| 5 | Current Pace | ... | True | Current speed (time per 500m) | 2 bytes | 0.01 sec |
 | 6 | Average Pace | ... | False | Mean speed (time per 500m) | 2 bytes | 0.01 sec |
 | 7 | Rest Distance | ... | False | Distance during rest | 2 bytes | 1 m |
 | 8 | Rest Time | ... | False | Time during rest | 3 bytes | 0.01 sec |
@@ -42,7 +42,7 @@
 | ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Elapsed Time | ... | False | Total time since workout start | 3 bytes | 0.01 sec |
-| 2 | Stroke Calories | ... | False | Instantaneous calorie burn rate per stroke | 2 bytes | 1 cal/hr |
+| 2 | Stroke Calories | ... | True | Instantaneous calorie burn rate per stroke | 2 bytes | 1 cal/hr |
 
 ### Characteristic 0037 (Rowing Split/Interval Data)
 | ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
