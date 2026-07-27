@@ -115,8 +115,10 @@ public class Concept2Connection implements DeviceConnection {
             @Override
             public void onCharacteristicChanged(UUID characteristicUuid, byte[] value) {
                 if (characteristicUuid.equals(C2_ROWING_STATUS_CHAR_UUID) && value != null && value.length >= 6) {
-                    double timeElapsed = ( (value[0] & 0xFF) + ((value[1] & 0xFF) << 8) + ((value[2] & 0xFF) << 16) ) * 0.01;
-                    double distance = ( (value[3] & 0xFF) + ((value[4] & 0xFF) << 8) + ((value[5] & 0xFF) << 16) ) * 0.1;
+                    Characteristic0031 char0031 = new Characteristic0031();
+                    char0031.decode(value);
+                    double timeElapsed = char0031.elapsedTime;
+                    double distance = char0031.distance;
                     Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
                     long currentMillis = System.currentTimeMillis();
                     dataLogger.writeArray(new double[]{currentMillis, timeElapsed, distance});
