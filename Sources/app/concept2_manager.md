@@ -1,32 +1,32 @@
 # Concept2 Telemetry Metrics
 
 ### Characteristic 0031 (Rowing Status)
-| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+| ID | Metric | Ready | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Elapsed Time | Yes | True | Total time since workout start | 3 bytes | 0.01 sec |
 | 2 | Distance | Yes | True | Total distance covered | 3 bytes | 0.1 m |
 
 ### Characteristic 0032 (Rowing Additional Status 1)
-| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+| ID | Metric | Ready | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Elapsed Time | ... | False | Total time since workout start | 3 bytes | 0.01 sec |
 | 2 | Speed | ... | False | Current speed | 2 bytes | 0.001 m/s |
 | 3 | Stroke Rate | ... | False | Cadence in strokes per minute | 1 byte | 1 spm |
 | 4 | Heartrate | ... | False | Current heartrate | 1 byte | 1 bpm |
-| 5 | Current Pace | ... | True | Current speed (time per 500m) | 2 bytes | 0.01 sec |
+| 5 | Current Pace | True | True | Current speed (time per 500m) | 2 bytes | 0.01 sec |
 | 6 | Average Pace | ... | False | Mean speed (time per 500m) | 2 bytes | 0.01 sec |
 | 7 | Rest Distance | ... | False | Distance during rest | 2 bytes | 1 m |
 | 8 | Rest Time | ... | False | Time during rest | 3 bytes | 0.01 sec |
 | 9 | Erg Machine Type | ... | False | Hardware identifier enum | 1 byte | N/A |
 
 ### Characteristic 0033 (Rowing Additional Status 2)
-| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+| ID | Metric | Ready | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Elapsed Time | False | False | Total time since workout start | 3 bytes | 0.01 sec |
 | 2 | Total Calories | False | False | Total energy burned | 2 bytes | 1 cal |
 
 ### Characteristic 0035 (Rowing Stroke Data)
-| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+| ID | Metric | Ready | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Elapsed Time | ... | False | Total time since workout start | 3 bytes | 0.01 sec |
 | 2 | Distance | ... | False | Total distance covered | 3 bytes | 0.1 m |
@@ -39,13 +39,13 @@
 | 9 | Stroke Count | ... | False | Total strokes | 2 bytes | 1 stroke |
 
 ### Characteristic 0036 (Rowing Additional Stroke Data)
-| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+| ID | Metric | Ready | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Elapsed Time | ... | False | Total time since workout start | 3 bytes | 0.01 sec |
-| 2 | Stroke Calories | ... | True | Instantaneous calorie burn rate per stroke | 2 bytes | 1 cal/hr |
+| 2 | Stroke Calories | True | True | Instantaneous calorie burn rate per stroke | 2 bytes | 1 cal/hr |
 
 ### Characteristic 0037 (Rowing Split/Interval Data)
-| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+| ID | Metric | Ready | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Elapsed Time | False | False | Total time since workout start | 3 bytes | 0.01 sec |
 | 2 | Distance | False | False | Total distance covered | 3 bytes | 0.1 m |
@@ -57,7 +57,7 @@
 | 8 | Split/Interval Number | False | False | Segment index | 1 byte | N/A |
 
 ### Characteristic 003D (Force Curve Data)
-| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+| ID | Metric | Ready | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
 | 1 | Force Curve Data Points | Yes | False | Continuous physical force | Variable | N/A (Array of 16-bit) |
 
