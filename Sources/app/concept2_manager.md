@@ -1,29 +1,55 @@
 # Concept2 Telemetry Metrics
 
-| ID | Metric | Implemented | UI | Description | Characteristic | Bytes | Resolution/Multiplier |
-|---|---|---|---|---|---|---|---|
-| 1 | Distance | Yes | True | Total distance covered | `0031` | 3 bytes | 0.1 m |
-| 2 | Elapsed Time | Yes | True | Total time since workout start | `0031` | 3 bytes | 0.01 sec |
-| 3 | Stroke Rate | False | False | Cadence in strokes per minute | `0032` | 1 byte | 1 spm |
-| 4 | Current Pace | False | False | Current speed (time per 500m) | `0032` | 2 bytes | 0.01 sec |
-| 5 | Average Pace | False | False | Mean speed (time per 500m) | `0032` | 2 bytes | 0.01 sec |
-| 6 | Erg Machine Type | False | False | Hardware identifier enum | `0032` | 1 byte | N/A |
-| 7 | Total Calories | False | False | Total energy burned | `0033` | 2 bytes | 1 cal |
-| 8 | Distance | ... | False | Total distance covered | `0035` | 3 bytes | 0.1 m |
-| 9 | Drive Length | ... | False | Handle pull distance | `0035` | 1 byte | 0.01 m |
-| 10 | Drive Time | ... | False | Pull duration | `0035` | 1 byte | 0.01 sec |
-| 11 | Stroke Recovery Time | ... | False | Return to catch duration | `0035` | 2 bytes | 0.01 sec |
-| 12 | Stroke Distance | ... | False | Virtual distance of one cycle | `0035` | 2 bytes | 0.01 m |
-| 13 | Peak Drive Force | ... | False | Max physical force | `0035` | 2 bytes | 0.1 lbs |
-| 14 | Average Drive Force | ... | False | Mean physical force | `0035` | 2 bytes | 0.1 lbs |
-| 15 | Stroke Count | ... | False | Total strokes | `0035` | 2 bytes | 1 stroke |
-| 16 | Split/Interval Time | False | False | Time within current segment | `0037` | 3 bytes | 0.1 sec |
-| 17 | Split/Interval Distance | False | False | Distance within current segment | `0037` | 3 bytes | 1 m |
-| 18 | Interval Rest Time | False | False | Coasting time during rest | `0037` | 2 bytes | 1 sec |
-| 19 | Interval Rest Distance | False | False | Coasting distance during rest | `0037` | 2 bytes | 1 m |
-| 20 | Split/Interval Type | False | False | Segment rule enum | `0037` | 1 byte | N/A |
-| 21 | Split/Interval Number | False | False | Segment index | `0037` | 1 byte | N/A |
-| 22 | Force Curve Data Points | Yes | False | Continuous physical force | `003D` | Variable | N/A (Array of 16-bit) |
+### Characteristic 0031 (Rowing Status)
+| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+|---|---|---|---|---|---|---|
+| 1 | Distance | Yes | True | Total distance covered | 3 bytes | 0.1 m |
+| 2 | Elapsed Time | Yes | True | Total time since workout start | 3 bytes | 0.01 sec |
+
+### Characteristic 0032 (Rowing Additional Status 1)
+| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+|---|---|---|---|---|---|---|
+| 2 | Elapsed Time | False | False | Total time since workout start | 3 bytes | 0.01 sec |
+| 3 | Stroke Rate | False | False | Cadence in strokes per minute | 1 byte | 1 spm |
+| 4 | Current Pace | False | False | Current speed (time per 500m) | 2 bytes | 0.01 sec |
+| 5 | Average Pace | False | False | Mean speed (time per 500m) | 2 bytes | 0.01 sec |
+| 6 | Erg Machine Type | False | False | Hardware identifier enum | 1 byte | N/A |
+
+### Characteristic 0033 (Rowing Additional Status 2)
+| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+|---|---|---|---|---|---|---|
+| 2 | Elapsed Time | False | False | Total time since workout start | 3 bytes | 0.01 sec |
+| 7 | Total Calories | False | False | Total energy burned | 2 bytes | 1 cal |
+
+### Characteristic 0035 (Rowing Stroke Data)
+| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+|---|---|---|---|---|---|---|
+| 2 | Elapsed Time | ... | False | Total time since workout start | 3 bytes | 0.01 sec |
+| 8 | Distance | ... | False | Total distance covered | 3 bytes | 0.1 m |
+| 9 | Drive Length | ... | False | Handle pull distance | 1 byte | 0.01 m |
+| 10 | Drive Time | ... | False | Pull duration | 1 byte | 0.01 sec |
+| 11 | Stroke Recovery Time | ... | False | Return to catch duration | 2 bytes | 0.01 sec |
+| 12 | Stroke Distance | ... | False | Virtual distance of one cycle | 2 bytes | 0.01 m |
+| 13 | Peak Drive Force | ... | False | Max physical force | 2 bytes | 0.1 lbs |
+| 14 | Average Drive Force | ... | False | Mean physical force | 2 bytes | 0.1 lbs |
+| 15 | Stroke Count | ... | False | Total strokes | 2 bytes | 1 stroke |
+
+### Characteristic 0037 (Rowing Split/Interval Data)
+| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+|---|---|---|---|---|---|---|
+| 2 | Elapsed Time | False | False | Total time since workout start | 3 bytes | 0.01 sec |
+| 8 | Distance | False | False | Total distance covered | 3 bytes | 0.1 m |
+| 16 | Split/Interval Time | False | False | Time within current segment | 3 bytes | 0.1 sec |
+| 17 | Split/Interval Distance | False | False | Distance within current segment | 3 bytes | 1 m |
+| 18 | Interval Rest Time | False | False | Coasting time during rest | 2 bytes | 1 sec |
+| 19 | Interval Rest Distance | False | False | Coasting distance during rest | 2 bytes | 1 m |
+| 20 | Split/Interval Type | False | False | Segment rule enum | 1 byte | N/A |
+| 21 | Split/Interval Number | False | False | Segment index | 1 byte | N/A |
+
+### Characteristic 003D (Force Curve Data)
+| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+|---|---|---|---|---|---|---|
+| 22 | Force Curve Data Points | Yes | False | Continuous physical force | Variable | N/A (Array of 16-bit) |
 
 ## Future Implementation Planning
 
