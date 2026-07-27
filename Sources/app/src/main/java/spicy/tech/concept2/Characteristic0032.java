@@ -15,6 +15,7 @@ package spicy.tech.concept2;
  * 2. Subscribe to UUID inside onServicesDiscovered().
  * 3. Add else-if block in onCharacteristicChanged() to instantiate Characteristic0032 and decode bytes.
  * 4. Pass the extracted currentPace to Concept2Manager.java for buffering or UI updates.
+ * 5. Instantiate a dedicated Concept2Logger for 0032 to save its synchronized comma-separated metrics to a unique .txt file.
  */
 
 public class Characteristic0032 extends Concept2Characteristic {

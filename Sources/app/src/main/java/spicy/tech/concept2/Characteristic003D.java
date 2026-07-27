@@ -31,6 +31,7 @@ package spicy.tech.concept2;
  * 2. Subscribe to UUID inside onServicesDiscovered().
  * 3. Add else-if block in onCharacteristicChanged() to feed byte arrays to a persistent Characteristic003D instance.
  * 4. Check if isComplete is true, then pass forceCurveData to Concept2Manager.java.
+ * 5. Instantiate a dedicated Concept2Logger for 003D to save the assembled comma-separated array to a unique .txt file.
  */
 
 import java.util.ArrayList;
