@@ -50,6 +50,7 @@ public class Concept2Connection implements DeviceConnection {
     public static final UUID C2_ROWING_STATUS_CHAR_UUID = UUID.fromString("ce060031-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_ADDITIONAL_STATUS1_CHAR_UUID = UUID.fromString("ce060032-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_STROKE_DATA_CHAR_UUID = UUID.fromString("ce060035-43e5-11e4-916c-0800200c9a66");
+    public static final UUID C2_ADDITIONAL_STROKE_DATA_CHAR_UUID = UUID.fromString("ce060036-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_FORCE_CURVE_CHAR_UUID = UUID.fromString("ce06003d-43e5-11e4-916c-0800200c9a66");
 
     private final Context context;
@@ -62,9 +63,11 @@ public class Concept2Connection implements DeviceConnection {
     private final Concept2Logger forceCurveLogger = new Concept2Logger();
     private final Concept2Logger strokeDataLogger = new Concept2Logger();
     private final Concept2Logger status1Logger = new Concept2Logger();
+    private final Concept2Logger strokeCaloriesLogger = new Concept2Logger();
     private final Characteristic003D char003D = new Characteristic003D();
     private final Characteristic0035 char0035 = new Characteristic0035();
     private final Characteristic0032 char0032 = new Characteristic0032();
+    private final Characteristic0036 char0036 = new Characteristic0036();
     private final Concept2Manager concept2Manager = new Concept2Manager();
     private TextView concept2TextView;
     private TextView timeTextView;
@@ -109,6 +112,7 @@ public class Concept2Connection implements DeviceConnection {
                 forceCurveLogger.open(context, "Concept2ForceCurve_" + ts);
                 strokeDataLogger.open(context, "Concept2StrokeData_" + ts);
                 status1Logger.open(context, "Concept2Status1_" + ts);
+                strokeCaloriesLogger.open(context, "Concept2StrokeCalories_" + ts);
                 if (listener != null) listener.onDeviceConnected(currentDeviceName);
             }
 
@@ -119,15 +123,17 @@ public class Concept2Connection implements DeviceConnection {
                 forceCurveLogger.close();
                 strokeDataLogger.close();
                 status1Logger.close();
+                strokeCaloriesLogger.close();
                 if (listener != null) listener.onDeviceDisconnected();
             }
 
             @Override
             public void onServicesDiscovered() {
-                uiLog("Services discovered, subscribing to Rowing Status, Stroke Data, Additional Status 1 & Force Curve...");
+                uiLog("Services discovered, subscribing to Rowing Status, Stroke Data, Additional Status 1, Additional Stroke Data & Force Curve...");
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_ROWING_STATUS_CHAR_UUID);
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_ADDITIONAL_STATUS1_CHAR_UUID);
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_STROKE_DATA_CHAR_UUID);
+                bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_ADDITIONAL_STROKE_DATA_CHAR_UUID);
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_FORCE_CURVE_CHAR_UUID);
             }
 
@@ -176,6 +182,14 @@ public class Concept2Connection implements DeviceConnection {
                             char0032.restDistance,
                             char0032.restTime,
                             char0032.ergMachineType
+                    });
+                } else if (characteristicUuid.equals(C2_ADDITIONAL_STROKE_DATA_CHAR_UUID)) {
+                    char0036.decode(value);
+                    long currentMillis = System.currentTimeMillis();
+                    strokeCaloriesLogger.writeArray(new double[]{
+                            currentMillis,
+                            char0036.elapsedTime,
+                            char0036.strokeCalories
                     });
                 } else if (characteristicUuid.equals(C2_FORCE_CURVE_CHAR_UUID)) {
                     char003D.decode(value);

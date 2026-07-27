@@ -38,6 +38,12 @@
 | 8 | Average Drive Force | ... | False | Mean physical force | 2 bytes | 0.1 lbs |
 | 9 | Stroke Count | ... | False | Total strokes | 2 bytes | 1 stroke |
 
+### Characteristic 0036 (Rowing Additional Stroke Data)
+| ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
+|---|---|---|---|---|---|---|
+| 1 | Elapsed Time | ... | False | Total time since workout start | 3 bytes | 0.01 sec |
+| 2 | Stroke Calories | ... | False | Instantaneous calorie burn rate per stroke | 2 bytes | 1 cal/hr |
+
 ### Characteristic 0037 (Rowing Split/Interval Data)
 | ID | Metric | Implemented | UI | Description | Bytes | Resolution/Multiplier |
 |---|---|---|---|---|---|---|
