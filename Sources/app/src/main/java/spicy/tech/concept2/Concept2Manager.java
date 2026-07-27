@@ -4,12 +4,15 @@ package spicy.tech.concept2;
 SEE : app\concept2_manager.md
 */
 
-public class Concept2Manager
-{
-    public final spicy.tech.plotter.DataBuffer timeBuffer = new spicy.tech.plotter.DataBuffer("TIME", 5f, 1800, 0f, 1000f, android.graphics.Color.BLACK);
-    public final spicy.tech.plotter.DataBuffer distanceBuffer = new spicy.tech.plotter.DataBuffer("DIST", 5f, 1800, 0f, 2000f, android.graphics.Color.BLACK);
-    public final spicy.tech.plotter.DataBuffer currentPaceBuffer = new spicy.tech.plotter.DataBuffer("PACE", 5f, 1800, 0f, 10f, android.graphics.Color.BLUE);
-    public final spicy.tech.plotter.DataBuffer strokeCaloriesBuffer = new spicy.tech.plotter.DataBuffer("CALS", 5f, 1800, 0f, 2000f, android.graphics.Color.RED);
+public class Concept2Manager {
+    public final spicy.tech.plotter.DataBuffer timeBuffer = new spicy.tech.plotter.DataBuffer("TIME", 5f, 1800, 0f,
+            1000f, android.graphics.Color.BLACK);
+    public final spicy.tech.plotter.DataBuffer distanceBuffer = new spicy.tech.plotter.DataBuffer("DIST", 5f, 1800, 0f,
+            2000f, android.graphics.Color.BLACK);
+    public final spicy.tech.plotter.DataBuffer currentPaceBuffer = new spicy.tech.plotter.DataBuffer("PACE", 5f, 1800,
+            0f, 10f, android.graphics.Color.BLUE);
+    public final spicy.tech.plotter.DataBuffer strokeCaloriesBuffer = new spicy.tech.plotter.DataBuffer("CALS", 5f,
+            1800, 0f, 2000f, android.graphics.Color.RED);
 
     public Concept2Manager() {
         timeBuffer.setAutoScale(true);
@@ -47,7 +50,10 @@ public class Concept2Manager
     }
 
     public synchronized void addPaceData(double timeElapsed, double pace) {
-        currentPaceBuffer.addData((float) timeElapsed, (float) pace);
+        double minutes = Math.floor(pace / 60.0);
+        double seconds = pace % 60.0;
+        double visualPace = minutes + (seconds / 100.0);
+        currentPaceBuffer.addData((float) timeElapsed, (float) visualPace);
         if (drawListener != null) {
             drawListener.requestDraw();
         }
@@ -59,6 +65,5 @@ public class Concept2Manager
             drawListener.requestDraw();
         }
     }
-
 
 }
