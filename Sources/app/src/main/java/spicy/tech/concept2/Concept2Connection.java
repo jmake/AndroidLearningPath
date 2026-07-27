@@ -48,6 +48,7 @@ public class Concept2Connection implements DeviceConnection {
     public static final UUID C2_BASE_SERVICE_UUID = UUID.fromString("ce060000-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_ROWING_SERVICE_UUID = UUID.fromString("ce060030-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_ROWING_STATUS_CHAR_UUID = UUID.fromString("ce060031-43e5-11e4-916c-0800200c9a66");
+    public static final UUID C2_ADDITIONAL_STATUS1_CHAR_UUID = UUID.fromString("ce060032-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_STROKE_DATA_CHAR_UUID = UUID.fromString("ce060035-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_FORCE_CURVE_CHAR_UUID = UUID.fromString("ce06003d-43e5-11e4-916c-0800200c9a66");
 
@@ -60,8 +61,10 @@ public class Concept2Connection implements DeviceConnection {
     private final Concept2Logger dataLogger = new Concept2Logger();
     private final Concept2Logger forceCurveLogger = new Concept2Logger();
     private final Concept2Logger strokeDataLogger = new Concept2Logger();
+    private final Concept2Logger status1Logger = new Concept2Logger();
     private final Characteristic003D char003D = new Characteristic003D();
     private final Characteristic0035 char0035 = new Characteristic0035();
+    private final Characteristic0032 char0032 = new Characteristic0032();
     private final Concept2Manager concept2Manager = new Concept2Manager();
     private TextView concept2TextView;
     private TextView timeTextView;
@@ -105,6 +108,7 @@ public class Concept2Connection implements DeviceConnection {
                 dataLogger.open(context, "Concept2Data_" + ts);
                 forceCurveLogger.open(context, "Concept2ForceCurve_" + ts);
                 strokeDataLogger.open(context, "Concept2StrokeData_" + ts);
+                status1Logger.open(context, "Concept2Status1_" + ts);
                 if (listener != null) listener.onDeviceConnected(currentDeviceName);
             }
 
@@ -114,13 +118,15 @@ public class Concept2Connection implements DeviceConnection {
                 dataLogger.close();
                 forceCurveLogger.close();
                 strokeDataLogger.close();
+                status1Logger.close();
                 if (listener != null) listener.onDeviceDisconnected();
             }
 
             @Override
             public void onServicesDiscovered() {
-                uiLog("Services discovered, subscribing to Rowing Status, Stroke Data & Force Curve...");
+                uiLog("Services discovered, subscribing to Rowing Status, Stroke Data, Additional Status 1 & Force Curve...");
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_ROWING_STATUS_CHAR_UUID);
+                bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_ADDITIONAL_STATUS1_CHAR_UUID);
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_STROKE_DATA_CHAR_UUID);
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_FORCE_CURVE_CHAR_UUID);
             }
@@ -155,6 +161,21 @@ public class Concept2Connection implements DeviceConnection {
                             char0035.peakDriveForce,
                             char0035.averageDriveForce,
                             char0035.workPerStroke
+                    });
+                } else if (characteristicUuid.equals(C2_ADDITIONAL_STATUS1_CHAR_UUID)) {
+                    char0032.decode(value);
+                    long currentMillis = System.currentTimeMillis();
+                    status1Logger.writeArray(new double[]{
+                            currentMillis,
+                            char0032.elapsedTime,
+                            char0032.speed,
+                            char0032.strokeRate,
+                            char0032.heartrate,
+                            char0032.currentPace,
+                            char0032.averagePace,
+                            char0032.restDistance,
+                            char0032.restTime,
+                            char0032.ergMachineType
                     });
                 } else if (characteristicUuid.equals(C2_FORCE_CURVE_CHAR_UUID)) {
                     char003D.decode(value);
