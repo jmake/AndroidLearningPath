@@ -48,6 +48,7 @@ public class Concept2Connection implements DeviceConnection {
     public static final UUID C2_BASE_SERVICE_UUID = UUID.fromString("ce060000-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_ROWING_SERVICE_UUID = UUID.fromString("ce060030-43e5-11e4-916c-0800200c9a66");
     public static final UUID C2_ROWING_STATUS_CHAR_UUID = UUID.fromString("ce060031-43e5-11e4-916c-0800200c9a66");
+    public static final UUID C2_FORCE_CURVE_CHAR_UUID = UUID.fromString("ce06003d-43e5-11e4-916c-0800200c9a66");
 
     private final Context context;
     private ConnectionListener listener;
@@ -56,6 +57,8 @@ public class Concept2Connection implements DeviceConnection {
     private BleGattManager bleGattManager;
     private String currentDeviceName = "Unknown PM5";
     private final Concept2Logger dataLogger = new Concept2Logger();
+    private final Concept2Logger forceCurveLogger = new Concept2Logger();
+    private final Characteristic003D char003D = new Characteristic003D();
     private final Concept2Manager concept2Manager = new Concept2Manager();
     private TextView concept2TextView;
     private TextView timeTextView;
@@ -95,7 +98,9 @@ public class Concept2Connection implements DeviceConnection {
             @Override
             public void onConnected() {
                 uiLog("Connected to GATT server");
-                dataLogger.open(context, "Concept2Data_" + System.currentTimeMillis());
+                long ts = System.currentTimeMillis();
+                dataLogger.open(context, "Concept2Data_" + ts);
+                forceCurveLogger.open(context, "Concept2ForceCurve_" + ts);
                 if (listener != null) listener.onDeviceConnected(currentDeviceName);
             }
 
@@ -103,13 +108,15 @@ public class Concept2Connection implements DeviceConnection {
             public void onDisconnected() {
                 uiLog("Disconnected from GATT server");
                 dataLogger.close();
+                forceCurveLogger.close();
                 if (listener != null) listener.onDeviceDisconnected();
             }
 
             @Override
             public void onServicesDiscovered() {
-                uiLog("Services discovered, subscribing to Rowing Status...");
+                uiLog("Services discovered, subscribing to Rowing Status & Force Curve...");
                 bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_ROWING_STATUS_CHAR_UUID);
+                bleGattManager.subscribeToCharacteristic(C2_ROWING_SERVICE_UUID, C2_FORCE_CURVE_CHAR_UUID);
             }
 
             @Override
@@ -129,6 +136,18 @@ public class Concept2Connection implements DeviceConnection {
                             if (timeTextView != null) timeTextView.setText(String.format(java.util.Locale.US, "Time: %.2fs", timeElapsed));
                             if (distanceTextView != null) distanceTextView.setText(String.format(java.util.Locale.US, "Dist: %.1fm", distance));
                         });
+                    }
+                } else if (characteristicUuid.equals(C2_FORCE_CURVE_CHAR_UUID)) {
+                    char003D.decode(value);
+                    if (char003D.isComplete) {
+                        Log.d(TAG, "Force Curve Assembled! Size: " + char003D.forceCurveData.size());
+                        long currentMillis = System.currentTimeMillis();
+                        double[] outData = new double[char003D.forceCurveData.size() + 1];
+                        outData[0] = currentMillis;
+                        for (int i = 0; i < char003D.forceCurveData.size(); i++) {
+                            outData[i + 1] = char003D.forceCurveData.get(i);
+                        }
+                        forceCurveLogger.writeArray(outData);
                     }
                 }
             }
