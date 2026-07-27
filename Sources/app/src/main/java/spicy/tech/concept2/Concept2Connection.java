@@ -184,6 +184,7 @@ public class Concept2Connection implements DeviceConnection {
                             char0032.restTime,
                             char0032.ergMachineType
                     });
+                    concept2Manager.addPaceData(char0032.elapsedTime, char0032.currentPace);
                 } else if (characteristicUuid.equals(C2_ADDITIONAL_STROKE_DATA_CHAR_UUID)) {
                     char0036.decode(value);
                     long currentMillis = System.currentTimeMillis();
@@ -192,6 +193,7 @@ public class Concept2Connection implements DeviceConnection {
                             char0036.elapsedTime,
                             char0036.strokeCalories
                     });
+                    concept2Manager.addCaloriesData(char0036.elapsedTime, char0036.strokeCalories);
                 } else if (characteristicUuid.equals(C2_FORCE_CURVE_CHAR_UUID)) {
                     char003D.decode(value);
                     if (char003D.isComplete) {

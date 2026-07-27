@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
     }
 
     private int graphState = 0;
+    private int concept2GraphState = 0;
     private void ToggleButtonOnCreate() {
         android.widget.Button toggleButton = findViewById(R.id.button_toggle_graph);
         spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
@@ -148,6 +149,24 @@ public class MainActivity extends Activity {
         concept2Connection.onCreate(concept2LoggerView, concept2TimeView, concept2DistanceView);
         android.widget.Button concept2ScanButton = findViewById(R.id.concept2_scan_id);
         spicy.tech.ble.DeviceScannerUI concept2ScannerUI = new spicy.tech.ble.DeviceScannerUI(this, concept2Connection, concept2ScanButton);
+
+        android.widget.Button concept2ToggleButton = findViewById(R.id.button_concept2_toggle_graph);
+        if (concept2ToggleButton != null) {
+            concept2ToggleButton.setOnClickListener(v -> {
+                concept2GraphState = (concept2GraphState + 1) % 3;
+                spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.concept2_surface_id);
+                if (concept2GraphState == 0) {
+                    concept2ToggleButton.setText("Distance >");
+                    if (graphView != null) graphView.setFunctionView(concept2Connection.getConcept2Manager().distanceBuffer.getAsFunctionView());
+                } else if (concept2GraphState == 1) {
+                    concept2ToggleButton.setText("Pace >");
+                    if (graphView != null) graphView.setFunctionView(concept2Connection.getConcept2Manager().currentPaceBuffer.getAsFunctionView());
+                } else if (concept2GraphState == 2) {
+                    concept2ToggleButton.setText("Calories >");
+                    if (graphView != null) graphView.setFunctionView(concept2Connection.getConcept2Manager().strokeCaloriesBuffer.getAsFunctionView());
+                }
+            });
+        }
 
         concept2Connection.getConcept2Manager().setDrawListener(() -> {
             spicy.tech.plotter.GraphSurfaceView gv = findViewById(R.id.concept2_surface_id);
