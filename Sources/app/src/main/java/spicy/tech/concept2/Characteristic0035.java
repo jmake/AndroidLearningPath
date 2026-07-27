@@ -26,6 +26,7 @@ package spicy.tech.concept2;
  */
 
 public class Characteristic0035 extends Concept2Characteristic {
+    public double elapsedTime = 0.0;
     public double driveLength = 0.0;
     public double driveTime = 0.0;
     public double strokeRecoveryTime = 0.0;
@@ -38,6 +39,10 @@ public class Characteristic0035 extends Concept2Characteristic {
     public void decode(byte[] value) {
         // Payload size validated against PDF indices summing to 20 bytes.
         if (value == null || value.length < 20) return;
+
+        // Elapsed Time Lo, Mid, High (0.01 sec lsb)
+        int elapsedRaw = (value[0] & 0xFF) | ((value[1] & 0xFF) << 8) | ((value[2] & 0xFF) << 16);
+        elapsedTime = elapsedRaw * 0.01;
 
         // Drive Length (0.01 meters)
         driveLength = (value[6] & 0xFF) * 0.01;

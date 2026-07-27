@@ -160,6 +160,7 @@ public class Concept2Connection implements DeviceConnection {
                     long currentMillis = System.currentTimeMillis();
                     strokeDataLogger.writeArray(new double[]{
                             currentMillis,
+                            char0035.elapsedTime,
                             char0035.driveTime,
                             char0035.strokeRecoveryTime,
                             char0035.driveLength,
