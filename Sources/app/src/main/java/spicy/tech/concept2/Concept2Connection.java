@@ -238,6 +238,10 @@ public class Concept2Connection implements DeviceConnection {
                         outData[i + 1] = char003D.forceCurveData.get(i);
                     }
                     forceCurveLogger.writeArray(outData);
+                    
+                    if (listener != null) {
+                        listener.onForceCurveData(char003D.forceCurveData);
+                    }
                 }
             }
         });

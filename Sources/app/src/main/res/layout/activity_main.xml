@@ -67,6 +67,15 @@
             android:background="#5d00ff00" 
         />
 
+        <spicy.tech.plotter.ForceCurveView
+            android:id="@+id/concept2_force_curve_id"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="9"
+            android:background="#5dff0000"
+            android:visibility="gone"
+        />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
