@@ -10,11 +10,15 @@ public class PolarLogger {
     private static final String TAG = "PolarLogger";
     private BufferedWriter writer;
     private final StringBuilder sb = new StringBuilder(64); // Reusable memory block
+    private String filePath;
+    private Context context;
 
     public void open(Context context, String filename) {
+        this.context = context;
         try {
-            File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
-            File file = new File(dir, filename + ".txt");
+            File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS);
+            File file = new File(dir, filename.toLowerCase() + ".txt");
+            this.filePath = file.getAbsolutePath();
             
             writer = new BufferedWriter(new FileWriter(file, false));
             Log.d(TAG, "Opened file: " + file.getAbsolutePath());
@@ -51,6 +55,11 @@ public class PolarLogger {
                 writer.flush();
                 writer.close();
                 writer = null;
+                if (context != null && filePath != null) {
+                    // Force the Android MediaStore database to instantly index the newly created text file 
+                    // so external applications (e.g., GitHub via web browser) can successfully read it without errors.
+                    android.media.MediaScannerConnection.scanFile(context, new String[]{filePath}, null, null);
+                }
             } catch (Exception e) { }
         }
     }
