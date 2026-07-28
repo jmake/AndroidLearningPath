@@ -113,6 +113,7 @@ public class Concept2Connection implements DeviceConnection {
             public void onConnected() 
             {
                 uiLog("Connected to GATT server");
+                firstMillis = null;
                 long ts = System.currentTimeMillis();
 
                 dataLogger.open(context, "Concept2Data_" + ts);
@@ -127,6 +128,7 @@ public class Concept2Connection implements DeviceConnection {
             @Override
             public void onDisconnected() {
                 uiLog("Disconnected from GATT server");
+                firstMillis = null;
                 dataLogger.close();
                 forceCurveLogger.close();
                 strokeDataLogger.close();
@@ -162,6 +164,14 @@ public class Concept2Connection implements DeviceConnection {
                 }
             }
 
+            private Long firstMillis = null;
+
+            private double getRelativeTimeSeconds() {
+                long current = System.currentTimeMillis();
+                if (firstMillis == null) firstMillis = current;
+                return (current - firstMillis) / 1000.0;
+            }
+
             private void handleCharacteristic0031(byte[] value) {
                 Characteristic0031 char0031 = new Characteristic0031();
                 char0031.decode(value);
@@ -169,7 +179,8 @@ public class Concept2Connection implements DeviceConnection {
                 double distance = char0031.distance;
                 Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
                 long currentMillis = System.currentTimeMillis();
-                dataLogger.writeArray(new double[]{currentMillis, timeElapsed, distance});
+                double relativeTime = getRelativeTimeSeconds();
+                dataLogger.writeArray(new double[]{relativeTime, timeElapsed, distance});
                 concept2Manager.addRawData(currentMillis, timeElapsed, distance);
 
                 if (context instanceof android.app.Activity) {
@@ -183,8 +194,9 @@ public class Concept2Connection implements DeviceConnection {
             private void handleCharacteristic0035(byte[] value) {
                 char0035.decode(value);
                 long currentMillis = System.currentTimeMillis();
+                double relativeTime = getRelativeTimeSeconds();
                 strokeDataLogger.writeArray(new double[]{
-                        currentMillis,
+                        relativeTime,
                         char0035.elapsedTime,
                         char0035.distance,
                         char0035.driveLength,
@@ -201,8 +213,9 @@ public class Concept2Connection implements DeviceConnection {
             private void handleCharacteristic0032(byte[] value) {
                 char0032.decode(value);
                 long currentMillis = System.currentTimeMillis();
+                double relativeTime = getRelativeTimeSeconds();
                 status1Logger.writeArray(new double[]{
-                        currentMillis,
+                        relativeTime,
                         char0032.elapsedTime,
                         char0032.speed,
                         char0032.strokeRate,
@@ -219,8 +232,9 @@ public class Concept2Connection implements DeviceConnection {
             private void handleCharacteristic0036(byte[] value) {
                 char0036.decode(value);
                 long currentMillis = System.currentTimeMillis();
+                double relativeTime = getRelativeTimeSeconds();
                 strokeCaloriesLogger.writeArray(new double[]{
-                        currentMillis,
+                        relativeTime,
                         char0036.elapsedTime,
                         char0036.strokeCalories
                 });
@@ -232,8 +246,9 @@ public class Concept2Connection implements DeviceConnection {
                 if (char003D.isComplete) {
                     Log.d(TAG, "Force Curve Assembled! Size: " + char003D.forceCurveData.size());
                     long currentMillis = System.currentTimeMillis();
+                    double relativeTime = getRelativeTimeSeconds();
                     double[] outData = new double[char003D.forceCurveData.size() + 1];
-                    outData[0] = currentMillis;
+                    outData[0] = relativeTime;
                     for (int i = 0; i < char003D.forceCurveData.size(); i++) {
                         outData[i + 1] = char003D.forceCurveData.get(i);
                     }

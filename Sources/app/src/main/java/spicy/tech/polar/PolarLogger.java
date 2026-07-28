@@ -17,7 +17,7 @@ public class PolarLogger {
         this.context = context;
         try {
             File rootDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS);
-            String dateFolder = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+            String dateFolder = new java.text.SimpleDateFormat("yyyyMMMdd-HHmm", java.util.Locale.US).format(new java.util.Date());
             File dir = new File(rootDir, dateFolder);
             if (!dir.exists()) dir.mkdirs();
             File file = new File(dir, filename.toLowerCase() + ".txt");
