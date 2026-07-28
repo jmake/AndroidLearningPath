@@ -61,7 +61,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Force Curve Data Points | Yes | False | Continuous physical force | Variable | N/A (Array of 16-bit) |
 
-
+---
 ### Real-time stroke metrics
 Real-time stroke metrics are tabulated below with their corresponding protocol characteristics, 
 current implementation statuses, and concrete technical descriptions.
@@ -86,7 +86,7 @@ current implementation statuses, and concrete technical descriptions.
 | Projected Work Distance | 0036 | No | The estimated total workout distance based on the current pace algorithm. |
 | Force Curve Data Points | 003D | Yes | A continuous stream of high-resolution force measurements plotted throughout the drive. |
 
-
+---
 ## Future Implementation Planning
 
 **Note:** Never delete this section, even if the implementation is finished!
