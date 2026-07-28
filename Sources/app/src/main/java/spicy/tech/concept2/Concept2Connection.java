@@ -107,16 +107,20 @@ public class Concept2Connection implements DeviceConnection {
             }
         }
         bleGattManager = new BleGattManager(context, TAG);
-        bleGattManager.setGattListener(new BleGattManager.GattListener() {
+        bleGattManager.setGattListener(new BleGattManager.GattListener() 
+        {
             @Override
-            public void onConnected() {
+            public void onConnected() 
+            {
                 uiLog("Connected to GATT server");
                 long ts = System.currentTimeMillis();
+
                 dataLogger.open(context, "Concept2Data_" + ts);
+                status1Logger.open(context, "Concept2Status1_" + ts);
                 forceCurveLogger.open(context, "Concept2ForceCurve_" + ts);
                 strokeDataLogger.open(context, "Concept2StrokeData_" + ts);
-                status1Logger.open(context, "Concept2Status1_" + ts);
                 strokeCaloriesLogger.open(context, "Concept2StrokeCalories_" + ts);
+
                 if (listener != null) listener.onDeviceConnected(currentDeviceName);
             }
 
