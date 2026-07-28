@@ -161,13 +161,15 @@ public class Concept2Connection implements DeviceConnection {
                     strokeDataLogger.writeArray(new double[]{
                             currentMillis,
                             char0035.elapsedTime,
+                            char0035.distance,
+                            char0035.driveLength,
                             char0035.driveTime,
                             char0035.strokeRecoveryTime,
-                            char0035.driveLength,
                             char0035.strokeDistance,
                             char0035.peakDriveForce,
                             char0035.averageDriveForce,
-                            char0035.workPerStroke
+                            char0035.workPerStroke,
+                            char0035.strokeCount
                     });
                 } else if (characteristicUuid.equals(C2_ADDITIONAL_STATUS1_CHAR_UUID)) {
                     char0032.decode(value);

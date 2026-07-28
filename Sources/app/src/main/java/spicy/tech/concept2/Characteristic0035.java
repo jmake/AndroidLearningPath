@@ -27,6 +27,7 @@ package spicy.tech.concept2;
 
 public class Characteristic0035 extends Concept2Characteristic {
     public double elapsedTime = 0.0;
+    public double distance = 0.0;
     public double driveLength = 0.0;
     public double driveTime = 0.0;
     public double strokeRecoveryTime = 0.0;
@@ -34,6 +35,7 @@ public class Characteristic0035 extends Concept2Characteristic {
     public double peakDriveForce = 0.0;
     public double averageDriveForce = 0.0;
     public double workPerStroke = 0.0;
+    public int strokeCount = 0;
 
     @Override
     public void decode(byte[] value) {
@@ -43,6 +45,10 @@ public class Characteristic0035 extends Concept2Characteristic {
         // Elapsed Time Lo, Mid, High (0.01 sec lsb)
         int elapsedRaw = (value[0] & 0xFF) | ((value[1] & 0xFF) << 8) | ((value[2] & 0xFF) << 16);
         elapsedTime = elapsedRaw * 0.01;
+
+        // Distance Lo, Mid, High (0.1 m lsb)
+        int distanceRaw = (value[3] & 0xFF) | ((value[4] & 0xFF) << 8) | ((value[5] & 0xFF) << 16);
+        distance = distanceRaw * 0.1;
 
         // Drive Length (0.01 meters)
         driveLength = (value[6] & 0xFF) * 0.01;
@@ -69,5 +75,9 @@ public class Characteristic0035 extends Concept2Characteristic {
         // Work Per Stroke Lo/Hi (0.1 Joules) - Little Endian
         int workRaw = (value[16] & 0xFF) | ((value[17] & 0xFF) << 8);
         workPerStroke = workRaw * 0.1;
+
+        // Stroke Count Lo/Hi (1 stroke) - Little Endian
+        int countRaw = (value[18] & 0xFF) | ((value[19] & 0xFF) << 8);
+        strokeCount = countRaw;
     }
 }

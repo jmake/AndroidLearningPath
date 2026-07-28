@@ -61,6 +61,32 @@
 |---|---|---|---|---|---|---|
 | 1 | Force Curve Data Points | Yes | False | Continuous physical force | Variable | N/A (Array of 16-bit) |
 
+
+### Real-time stroke metrics
+Real-time stroke metrics are tabulated below with their corresponding protocol characteristics, 
+current implementation statuses, and concrete technical descriptions.
+
+
+| Metric | Charc | Status | Description |
+|---|---|---|---|
+| Stroke State | 0031 | Yes | The current physical phase of the rowing cycle such as drive or recovery. |
+| Stroke Rate | 0032 | Yes | The current rowing cadence calculated in strokes per minute. |
+| Current Pace | 0032 | Yes | The current speed expressed as the time required to row 500 meters. |
+| Drive Length | 0035 | Yes | The physical distance the handle is pulled during the drive phase. |
+| Drive Time | 0035 | Yes | The temporal duration of the physical pull phase in seconds. |
+| Stroke Recovery Time | 0035 | Yes | The temporal duration of the recovery phase returning to the catch. |
+| Stroke Distance | 0035 | Yes | The virtual distance traveled during one complete stroke cycle. |
+| Peak Drive Force | 0035 | Yes | The maximum physical force applied to the handle during the drive. |
+| Average Drive Force | 0035 | Yes | The mean physical force applied throughout the entire drive phase. |
+| Work Per Stroke | 0035 | Yes | The total mechanical work generated during the stroke measured in Joules. |
+| Stroke Count | 0035 | Yes | The accumulated total number of strokes taken since the workout started. |
+| Stroke Power | 0036 | No | The mechanical power of the most recent stroke measured in watts. |
+| Stroke Calories | 0036 | Yes | The instantaneous calorie burn rate calculated from the current stroke. |
+| Projected Work Time | 0036 | No | The estimated total workout time based on the current pace algorithm. |
+| Projected Work Distance | 0036 | No | The estimated total workout distance based on the current pace algorithm. |
+| Force Curve Data Points | 003D | Yes | A continuous stream of high-resolution force measurements plotted throughout the drive. |
+
+
 ## Future Implementation Planning
 
 **Note:** Never delete this section, even if the implementation is finished!
