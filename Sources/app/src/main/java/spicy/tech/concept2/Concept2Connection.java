@@ -25,6 +25,8 @@ import spicy.tech.ble.DeviceInfo;
 import io.reactivex.rxjava3.core.Observable;
 
 /**
+ * Never delete this section, even if the implementation is finished!
+ * 
  * Concept2 BLE Connection Manager.
  * 
  * TODOs derived from prototype analysis:
@@ -40,7 +42,9 @@ import io.reactivex.rxjava3.core.Observable;
  * 3. Create real-time 2D plots for the data streaming.
  *
  * 4. See for details
- * 'https://github.com/jmake/GlitchBackUp/blob/main/SpyciTech-2025-08-28/Concept2/connection_e.html'
+ *    - app\concept2_manager.md
+ *    - 'https://github.com/jmake/GlitchBackUp/blob/main/SpyciTech-2025-08-28/Concept2/connection_e.html'
+ * 
  */
 public class Concept2Connection implements DeviceConnection {
 
@@ -139,75 +143,97 @@ public class Concept2Connection implements DeviceConnection {
 
             @Override
             public void onCharacteristicChanged(UUID characteristicUuid, byte[] value) {
-                if (characteristicUuid.equals(C2_ROWING_STATUS_CHAR_UUID) && value != null && value.length >= 6) {
-                    Characteristic0031 char0031 = new Characteristic0031();
-                    char0031.decode(value);
-                    double timeElapsed = char0031.elapsedTime;
-                    double distance = char0031.distance;
-                    Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
-                    long currentMillis = System.currentTimeMillis();
-                    dataLogger.writeArray(new double[]{currentMillis, timeElapsed, distance});
-                    concept2Manager.addRawData(currentMillis, timeElapsed, distance);
-
-                    if (context instanceof android.app.Activity) {
-                        ((android.app.Activity) context).runOnUiThread(() -> {
-                            if (timeTextView != null) timeTextView.setText(String.format(java.util.Locale.US, "Time: %.2fs", timeElapsed));
-                            if (distanceTextView != null) distanceTextView.setText(String.format(java.util.Locale.US, "Dist: %.1fm", distance));
-                        });
-                    }
+                if (value == null) return;
+                
+                if (characteristicUuid.equals(C2_ROWING_STATUS_CHAR_UUID) && value.length >= 6) {
+                    handleCharacteristic0031(value);
                 } else if (characteristicUuid.equals(C2_STROKE_DATA_CHAR_UUID)) {
-                    char0035.decode(value);
-                    long currentMillis = System.currentTimeMillis();
-                    strokeDataLogger.writeArray(new double[]{
-                            currentMillis,
-                            char0035.elapsedTime,
-                            char0035.distance,
-                            char0035.driveLength,
-                            char0035.driveTime,
-                            char0035.strokeRecoveryTime,
-                            char0035.strokeDistance,
-                            char0035.peakDriveForce,
-                            char0035.averageDriveForce,
-                            char0035.workPerStroke,
-                            char0035.strokeCount
-                    });
+                    handleCharacteristic0035(value);
                 } else if (characteristicUuid.equals(C2_ADDITIONAL_STATUS1_CHAR_UUID)) {
-                    char0032.decode(value);
-                    long currentMillis = System.currentTimeMillis();
-                    status1Logger.writeArray(new double[]{
-                            currentMillis,
-                            char0032.elapsedTime,
-                            char0032.speed,
-                            char0032.strokeRate,
-                            char0032.heartrate,
-                            char0032.currentPace,
-                            char0032.averagePace,
-                            char0032.restDistance,
-                            char0032.restTime,
-                            char0032.ergMachineType
-                    });
-                    concept2Manager.addPaceData(char0032.elapsedTime, char0032.currentPace);
+                    handleCharacteristic0032(value);
                 } else if (characteristicUuid.equals(C2_ADDITIONAL_STROKE_DATA_CHAR_UUID)) {
-                    char0036.decode(value);
-                    long currentMillis = System.currentTimeMillis();
-                    strokeCaloriesLogger.writeArray(new double[]{
-                            currentMillis,
-                            char0036.elapsedTime,
-                            char0036.strokeCalories
-                    });
-                    concept2Manager.addCaloriesData(char0036.elapsedTime, char0036.strokeCalories);
+                    handleCharacteristic0036(value);
                 } else if (characteristicUuid.equals(C2_FORCE_CURVE_CHAR_UUID)) {
-                    char003D.decode(value);
-                    if (char003D.isComplete) {
-                        Log.d(TAG, "Force Curve Assembled! Size: " + char003D.forceCurveData.size());
-                        long currentMillis = System.currentTimeMillis();
-                        double[] outData = new double[char003D.forceCurveData.size() + 1];
-                        outData[0] = currentMillis;
-                        for (int i = 0; i < char003D.forceCurveData.size(); i++) {
-                            outData[i + 1] = char003D.forceCurveData.get(i);
-                        }
-                        forceCurveLogger.writeArray(outData);
+                    handleCharacteristic003D(value);
+                }
+            }
+
+            private void handleCharacteristic0031(byte[] value) {
+                Characteristic0031 char0031 = new Characteristic0031();
+                char0031.decode(value);
+                double timeElapsed = char0031.elapsedTime;
+                double distance = char0031.distance;
+                Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
+                long currentMillis = System.currentTimeMillis();
+                dataLogger.writeArray(new double[]{currentMillis, timeElapsed, distance});
+                concept2Manager.addRawData(currentMillis, timeElapsed, distance);
+
+                if (context instanceof android.app.Activity) {
+                    ((android.app.Activity) context).runOnUiThread(() -> {
+                        if (timeTextView != null) timeTextView.setText(String.format(java.util.Locale.US, "Time: %.2fs", timeElapsed));
+                        if (distanceTextView != null) distanceTextView.setText(String.format(java.util.Locale.US, "Dist: %.1fm", distance));
+                    });
+                }
+            }
+
+            private void handleCharacteristic0035(byte[] value) {
+                char0035.decode(value);
+                long currentMillis = System.currentTimeMillis();
+                strokeDataLogger.writeArray(new double[]{
+                        currentMillis,
+                        char0035.elapsedTime,
+                        char0035.distance,
+                        char0035.driveLength,
+                        char0035.driveTime,
+                        char0035.strokeRecoveryTime,
+                        char0035.strokeDistance,
+                        char0035.peakDriveForce,
+                        char0035.averageDriveForce,
+                        char0035.workPerStroke,
+                        char0035.strokeCount
+                });
+            }
+
+            private void handleCharacteristic0032(byte[] value) {
+                char0032.decode(value);
+                long currentMillis = System.currentTimeMillis();
+                status1Logger.writeArray(new double[]{
+                        currentMillis,
+                        char0032.elapsedTime,
+                        char0032.speed,
+                        char0032.strokeRate,
+                        char0032.heartrate,
+                        char0032.currentPace,
+                        char0032.averagePace,
+                        char0032.restDistance,
+                        char0032.restTime,
+                        char0032.ergMachineType
+                });
+                concept2Manager.addPaceData(char0032.elapsedTime, char0032.currentPace);
+            }
+
+            private void handleCharacteristic0036(byte[] value) {
+                char0036.decode(value);
+                long currentMillis = System.currentTimeMillis();
+                strokeCaloriesLogger.writeArray(new double[]{
+                        currentMillis,
+                        char0036.elapsedTime,
+                        char0036.strokeCalories
+                });
+                concept2Manager.addCaloriesData(char0036.elapsedTime, char0036.strokeCalories);
+            }
+
+            private void handleCharacteristic003D(byte[] value) {
+                char003D.decode(value);
+                if (char003D.isComplete) {
+                    Log.d(TAG, "Force Curve Assembled! Size: " + char003D.forceCurveData.size());
+                    long currentMillis = System.currentTimeMillis();
+                    double[] outData = new double[char003D.forceCurveData.size() + 1];
+                    outData[0] = currentMillis;
+                    for (int i = 0; i < char003D.forceCurveData.size(); i++) {
+                        outData[i + 1] = char003D.forceCurveData.get(i);
                     }
+                    forceCurveLogger.writeArray(outData);
                 }
             }
         });
