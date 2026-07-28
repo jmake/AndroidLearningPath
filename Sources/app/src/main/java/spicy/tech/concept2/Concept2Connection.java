@@ -240,6 +240,7 @@ public class Concept2Connection implements DeviceConnection {
                     forceCurveLogger.writeArray(outData);
                     
                     if (listener != null) {
+                        listener.onStrokeMetrics((int)char0035.strokeCount, char0035.driveTime, char0035.strokeRecoveryTime);
                         listener.onForceCurveData(char003D.forceCurveData);
                     }
                 }

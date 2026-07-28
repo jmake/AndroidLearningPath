@@ -216,6 +216,14 @@ public class MainActivity extends Activity {
                     forceCurveView.setForceData(forceData);
                 }
             }
+
+            @Override
+            public void onStrokeMetrics(int strokeCount, double driveTime, double recoveryTime) {
+                spicy.tech.plotter.ForceCurveView forceCurveView = findViewById(R.id.concept2_force_curve_id);
+                if (forceCurveView != null) {
+                    forceCurveView.setStrokeMetrics(strokeCount, driveTime, recoveryTime);
+                }
+            }
         });
 
         polarConnection.setConnectionListener(new spicy.tech.ble.ConnectionListener() {

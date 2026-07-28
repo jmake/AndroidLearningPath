@@ -14,7 +14,9 @@ public class ForceCurveView extends View {
     private List<Integer> forceData = new ArrayList<>();
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint axisPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path curvePath = new Path();
+    private String metricsLabel = "Stroke: 0 | Drive: 0.0s | Rec: 0.0s";
 
     public ForceCurveView(Context context) {
         super(context);
@@ -34,6 +36,15 @@ public class ForceCurveView extends View {
         axisPaint.setColor(Color.BLACK);
         axisPaint.setStrokeWidth(2f);
         axisPaint.setStyle(Paint.Style.STROKE);
+
+        textPaint.setColor(Color.MAGENTA);
+        textPaint.setTextSize(32f);
+        textPaint.setStyle(Paint.Style.FILL);
+    }
+
+    public void setStrokeMetrics(int count, double drive, double recovery) {
+        this.metricsLabel = String.format(java.util.Locale.US, "Stroke: %d | Drive: %.2fs | Rec: %.2fs", count, drive, recovery);
+        postInvalidate();
     }
 
     public void setForceData(List<Integer> newData) {
@@ -77,5 +88,6 @@ public class ForceCurveView extends View {
         }
         
         canvas.drawPath(curvePath, linePaint);
+        canvas.drawText(metricsLabel, 40, 60, textPaint);
     }
 }
