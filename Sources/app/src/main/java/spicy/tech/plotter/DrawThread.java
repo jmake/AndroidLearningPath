@@ -36,6 +36,13 @@ class DrawThread extends Thread {
         }
     }
 
+    public void stopThread() {
+        running = false;
+        synchronized (drawLock) {
+            drawLock.notifyAll();
+        }
+    }
+
     private static final int X_TICKS = 10;
 
     DrawThread(SurfaceHolder holder, FunctionView functionView) {

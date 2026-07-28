@@ -72,7 +72,7 @@ public class GraphSurfaceView extends SurfaceView implements SurfaceHolder.Callb
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
         if (thread != null) {
-            thread.running = false;
+            thread.stopThread();
             try {
                 thread.join();
             } catch (InterruptedException ignored) {
