@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
         toggleButton.setText("Math >");
         
         toggleButton.setOnClickListener(v -> {
-            graphState = (graphState + 1) % 3;
+            graphState = (graphState + 1) % 6;
             
             if (polarConnection != null && polarConnection.getPolarManager() != null) {
                 if (graphState == 0) {
@@ -104,6 +104,15 @@ public class MainActivity extends Activity {
                 } else if (graphState == 2) {
                     toggleButton.setText("ACC >");
                     graphView.setFunctionView(polarConnection.getPolarManager().accBuffer.getAsFunctionView());
+                } else if (graphState == 3) {
+                    toggleButton.setText("ACC_X >");
+                    graphView.setFunctionView(polarConnection.getPolarManager().accXBuffer.getAsFunctionView());
+                } else if (graphState == 4) {
+                    toggleButton.setText("ACC_Y >");
+                    graphView.setFunctionView(polarConnection.getPolarManager().accYBuffer.getAsFunctionView());
+                } else if (graphState == 5) {
+                    toggleButton.setText("ACC_Z >");
+                    graphView.setFunctionView(polarConnection.getPolarManager().accZBuffer.getAsFunctionView());
                 }
             } else {
                 graphState = 0;

@@ -23,6 +23,10 @@ public class PolarManager extends PolarManagerBase {
     public final spicy.tech.plotter.DataBuffer accBuffer = new spicy.tech.plotter.DataBuffer("ACC", 200f, 1800, 0f, 3000f, android.graphics.Color.BLUE);
     public final spicy.tech.plotter.DataBuffer hrBuffer = new spicy.tech.plotter.DataBuffer("HR", 1f, 1800, 40f, 200f, android.graphics.Color.RED);
     
+    public final spicy.tech.plotter.DataBuffer accXBuffer = new spicy.tech.plotter.DataBuffer("ACC_X", 200f, 1800, -1f, 1f, android.graphics.Color.RED);
+    public final spicy.tech.plotter.DataBuffer accYBuffer = new spicy.tech.plotter.DataBuffer("ACC_Y", 200f, 1800, -1f, 1f, android.graphics.Color.GREEN);
+    public final spicy.tech.plotter.DataBuffer accZBuffer = new spicy.tech.plotter.DataBuffer("ACC_Z", 200f, 1800, -1f, 1f, android.graphics.Color.BLUE);
+    
     public interface DrawListener {
         void requestDraw();
     }
@@ -31,6 +35,9 @@ public class PolarManager extends PolarManagerBase {
 
     public PolarManager(Context context) {
         super(context);
+        accXBuffer.setAutoScale(true);
+        accYBuffer.setAutoScale(true);
+        accZBuffer.setAutoScale(true);
     }
 
     private void LayoutSetTextAcc(String msg) {
@@ -168,8 +175,22 @@ public class PolarManager extends PolarManagerBase {
                                     lastSampleData = sampleData;
                                     
                                     float time = (float) sampleData[0];
-                                    float magnitude = (float) Math.sqrt(sampleData[1]*sampleData[1] + sampleData[2]*sampleData[2] + sampleData[3]*sampleData[3]);
+                                    double x = sampleData[1];
+                                    double y = sampleData[2];
+                                    double z = sampleData[3];
+                                    double mod = Math.sqrt(x*x + y*y + z*z);
+                                    float magnitude = (float) mod;
                                     accBuffer.addData(time, magnitude);
+                                    
+                                    if (mod > 0) {
+                                        accXBuffer.addData(time, (float)(x/mod));
+                                        accYBuffer.addData(time, (float)(y/mod));
+                                        accZBuffer.addData(time, (float)(z/mod));
+                                    } else {
+                                        accXBuffer.addData(time, 0f);
+                                        accYBuffer.addData(time, 0f);
+                                        accZBuffer.addData(time, 0f);
+                                    }
                                 }
                                 if (lastSampleData != null) {
                                     LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));
@@ -280,8 +301,22 @@ public class PolarManager extends PolarManagerBase {
                                         lastSampleData = sampleData;
                                         
                                         float time = (float) sampleData[0];
-                                        float magnitude = (float) Math.sqrt(sampleData[1]*sampleData[1] + sampleData[2]*sampleData[2] + sampleData[3]*sampleData[3]);
+                                        double x = sampleData[1];
+                                        double y = sampleData[2];
+                                        double z = sampleData[3];
+                                        double mod = Math.sqrt(x*x + y*y + z*z);
+                                        float magnitude = (float) mod;
                                         accBuffer.addData(time, magnitude);
+                                        
+                                        if (mod > 0) {
+                                            accXBuffer.addData(time, (float)(x/mod));
+                                            accYBuffer.addData(time, (float)(y/mod));
+                                            accZBuffer.addData(time, (float)(z/mod));
+                                        } else {
+                                            accXBuffer.addData(time, 0f);
+                                            accYBuffer.addData(time, 0f);
+                                            accZBuffer.addData(time, 0f);
+                                        }
                                     }
                                     if (lastSampleData != null) {
                                         LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));
