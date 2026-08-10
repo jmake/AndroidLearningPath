@@ -30,9 +30,13 @@
     <!-- Permissions -->
 
 
-
+    <!-- 
+    If 'spicy_machine_X' is modified then :
+        - modify 'applicationId "spicy.tech.vX"' in 'app/build.gradle' 
+        - apply 'File > Sync Project width Gradle Files' 
+    -->
     <application
-        android:label="spicy_machine_v3"
+        android:label="spicy_machine_v4"
         android:allowBackup="true"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"

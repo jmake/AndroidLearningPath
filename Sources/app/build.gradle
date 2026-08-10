@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "spicy.tech.v3"
+        applicationId "spicy.tech.v4"
         minSdk 31
         targetSdk 36
         versionCode 1
