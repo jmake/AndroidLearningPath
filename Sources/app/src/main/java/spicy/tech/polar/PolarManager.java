@@ -36,9 +36,32 @@ public class PolarManager extends PolarManagerBase {
 
     public PolarManager(Context context) {
         super(context);
+        hrBuffer.setAutoScale(true);
+        hrBuffer.setAutoScaleLimits(40f, 200f);
+        hrBuffer.addHorizontalLine(110f, android.graphics.Color.BLUE, 4f);
+        hrBuffer.addHorizontalLine(135f, android.graphics.Color.GREEN, 4f);
+        hrBuffer.addHorizontalLine(146f, android.graphics.Color.YELLOW, 4f);
+        hrBuffer.addHorizontalLine(151f, android.graphics.Color.rgb(255, 165, 0), 4f);
+        hrBuffer.addHorizontalLine(156f, android.graphics.Color.RED, 4f);
+        hrBuffer.addHorizontalLine(168f, android.graphics.Color.rgb(139, 0, 0), 4f);
+        
         accXBuffer.setAutoScale(true);
+        accXBuffer.setAutoScaleLimits(-1.1f, 1.1f);
+        accXBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
+        accXBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
+        accXBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
+        
         accYBuffer.setAutoScale(true);
+        accYBuffer.setAutoScaleLimits(-1.1f, 1.1f);
+        accYBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
+        accYBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
+        accYBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
+        
         accZBuffer.setAutoScale(true);
+        accZBuffer.setAutoScaleLimits(-1.1f, 1.1f);
+        accZBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
+        accZBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
+        accZBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
     }
 
     private void LayoutSetTextAcc(String msg) {

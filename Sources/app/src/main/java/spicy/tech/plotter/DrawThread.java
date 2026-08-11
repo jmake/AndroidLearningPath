@@ -135,6 +135,7 @@ class DrawThread extends Thread {
         }
         drawGrid(canvas, width, height);
         drawAxis(canvas, width, height);
+        drawHorizontalLines(canvas, width, height);
         drawSignal(canvas, width, height, xMin, xMax);
         drawStartLine(canvas, width, height, xMin, xMax);
         drawCurrentMarker(canvas, width, height, xMax);
@@ -177,9 +178,18 @@ class DrawThread extends Thread {
     }
 
     private void drawAxis(Canvas canvas, float width, float height) {
-        float zeroY = mapY(0, height);
-        canvas.drawLine(0, zeroY, width, zeroY, axisPaint);
         canvas.drawLine(0, 0, 0, height, axisPaint);
+    }
+
+    private void drawHorizontalLines(Canvas canvas, float width, float height) {
+        if (functionView == null) return;
+        Paint linePaint = new Paint(axisPaint);
+        for (FunctionView.HorizontalLine hl : functionView.getHorizontalLines()) {
+            linePaint.setColor(hl.color);
+            linePaint.setStrokeWidth(hl.strokeWidth);
+            float screenY = mapY(hl.y, height);
+            canvas.drawLine(0, screenY, width, screenY, linePaint);
+        }
     }
 
     private void drawSignal(Canvas canvas, float width, float height, float xMin, float xMax) {

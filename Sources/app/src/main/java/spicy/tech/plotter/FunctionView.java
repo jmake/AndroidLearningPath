@@ -17,11 +17,31 @@ public class FunctionView {
         float getYMax();
     }
 
+    public static class HorizontalLine {
+        public final float y;
+        public final int color;
+        public final float strokeWidth;
+        public HorizontalLine(float y, int color, float strokeWidth) {
+            this.y = y;
+            this.color = color;
+            this.strokeWidth = strokeWidth;
+        }
+    }
+
     private final Function function;
     private TimeProvider timeProvider = null;
     private BoundsProvider boundsProvider = null;
     private final float yMin;
     private final float yMax;
+    private final java.util.List<HorizontalLine> horizontalLines = new java.util.ArrayList<>();
+
+    public void addHorizontalLine(float y, int color, float strokeWidth) {
+        horizontalLines.add(new HorizontalLine(y, color, strokeWidth));
+    }
+
+    public java.util.List<HorizontalLine> getHorizontalLines() {
+        return horizontalLines;
+    }
     private final int color;
     private float timeWindow = 10.0f;
     private boolean isContinuous = false;

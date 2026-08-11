@@ -16,9 +16,20 @@ public class DataBuffer {
     private final float yMax;
     private final int color;
     private boolean autoScale = false;
+    private Float minAutoLimit = null;
+    private Float maxAutoLimit = null;
 
     public void setAutoScale(boolean autoScale) {
         this.autoScale = autoScale;
+    }
+
+    public void setAutoScaleLimits(Float min, Float max) {
+        this.minAutoLimit = min;
+        this.maxAutoLimit = max;
+    }
+
+    public void addHorizontalLine(float y, int color, float strokeWidth) {
+        getAsFunctionView().addHorizontalLine(y, color, strokeWidth);
     }
 
     public DataBuffer(String name, float frequencyHz, int durationSeconds, float yMin, float yMax, int color) {
@@ -95,7 +106,11 @@ public class DataBuffer {
             float v = values[(head - size + i + capacity) % capacity];
             if (v < min) min = v;
         }
-        return min == Float.MAX_VALUE ? yMin : min;
+        float calculatedMin = min == Float.MAX_VALUE ? yMin : min;
+        if (minAutoLimit != null) {
+            calculatedMin = Math.min(calculatedMin, minAutoLimit);
+        }
+        return calculatedMin;
     }
 
     public synchronized float getDynamicMax() {
@@ -106,7 +121,11 @@ public class DataBuffer {
             if (v > max) max = v;
         }
         // Add a tiny buffer so lines don't clip precisely on the top edge
-        return max == -Float.MAX_VALUE ? yMax : max * 1.1f;
+        float calculatedMax = max == -Float.MAX_VALUE ? yMax : max * 1.1f;
+        if (maxAutoLimit != null) {
+            calculatedMax = Math.max(calculatedMax, maxAutoLimit);
+        }
+        return calculatedMax;
     }
 
     private FunctionView cachedFunctionView = null;
