@@ -188,7 +188,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <Button
+            <spicy.tech.tools.SwipeableButton
                 android:id="@+id/button_toggle_graph"
                 android:layout_width="0dp"
                 android:layout_weight="1"
