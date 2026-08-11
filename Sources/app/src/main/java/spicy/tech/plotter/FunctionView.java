@@ -28,12 +28,30 @@ public class FunctionView {
         }
     }
 
+    public static class Signal {
+        public final Function function;
+        public final int color;
+        public Signal(Function function, int color) {
+            this.function = function;
+            this.color = color;
+        }
+    }
+
     private final Function function;
     private TimeProvider timeProvider = null;
     private BoundsProvider boundsProvider = null;
     private final float yMin;
     private final float yMax;
     private final java.util.List<HorizontalLine> horizontalLines = new java.util.ArrayList<>();
+    private final java.util.List<Signal> signals = new java.util.ArrayList<>();
+
+    public void addSignal(Function function, int color) {
+        signals.add(new Signal(function, color));
+    }
+
+    public java.util.List<Signal> getSignals() {
+        return signals;
+    }
 
     public void addHorizontalLine(float y, int color, float strokeWidth) {
         horizontalLines.add(new HorizontalLine(y, color, strokeWidth));
@@ -51,6 +69,9 @@ public class FunctionView {
         this.color = color;
         this.yMin = yMin;
         this.yMax = yMax;
+        if (function != null) {
+            this.signals.add(new Signal(function, color));
+        }
     }
 /*
     public static FunctionView defaultFunction() {
@@ -89,7 +110,8 @@ public class FunctionView {
     }
 
     public float evaluate(float x) {
-        return function.evaluate(x);
+        if (function != null) return function.evaluate(x);
+        return 0f;
     }
 
     public float getYMin() {

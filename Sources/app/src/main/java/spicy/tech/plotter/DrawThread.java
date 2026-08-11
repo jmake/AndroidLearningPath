@@ -194,21 +194,25 @@ class DrawThread extends Thread {
     }
 
     private void drawSignal(Canvas canvas, float width, float height, float xMin, float xMax) {
-        signalPath.reset();
-        boolean started = false;
-        for (int pixel = 0; pixel < width; pixel++) {
-            float time = xMin + pixel / width * (xMax - xMin);
-            if (time < 0) continue;
-            float y = functionView.evaluate(time);
-            float screenY = mapY(y, height);
-            if (!started) {
-                signalPath.moveTo(pixel, screenY);
-                started = true;
-            } else {
-                signalPath.lineTo(pixel, screenY);
+        if (functionView == null) return;
+        for (FunctionView.Signal signal : functionView.getSignals()) {
+            signalPath.reset();
+            boolean started = false;
+            signalPaint.setColor(signal.color);
+            for (int pixel = 0; pixel < width; pixel++) {
+                float time = xMin + pixel / width * (xMax - xMin);
+                if (time < 0) continue;
+                float y = signal.function.evaluate(time);
+                float screenY = mapY(y, height);
+                if (!started) {
+                    signalPath.moveTo(pixel, screenY);
+                    started = true;
+                } else {
+                    signalPath.lineTo(pixel, screenY);
+                }
             }
+            canvas.drawPath(signalPath, signalPaint);
         }
-        canvas.drawPath(signalPath, signalPaint);
     }
 
     private void drawStartLine(Canvas canvas, float width, float height, float xMin, float xMax) {
@@ -218,10 +222,16 @@ class DrawThread extends Thread {
     }
 
     private void drawCurrentMarker(Canvas canvas, float width, float height, float currentTime) {
-        float y = functionView.evaluate(currentTime);
-        float screenY = mapY(y, height);
-        canvas.drawLine(width - 1, 0, width - 1, height, markerPaint);
-        canvas.drawCircle(width - 1, screenY, 6, markerPaint);
+        if (functionView == null) return;
+        Paint tempMarkerPaint = new Paint(markerPaint);
+        tempMarkerPaint.setColor(Color.BLACK);
+        canvas.drawLine(width - 1, 0, width - 1, height, tempMarkerPaint);
+        for (FunctionView.Signal signal : functionView.getSignals()) {
+            float y = signal.function.evaluate(currentTime);
+            float screenY = mapY(y, height);
+            tempMarkerPaint.setColor(signal.color);
+            canvas.drawCircle(width - 1, screenY, 6, tempMarkerPaint);
+        }
     }
 
     private void drawXLabels(Canvas canvas, float width, float height, float xMin, float xMax) {

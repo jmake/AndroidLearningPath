@@ -99,11 +99,11 @@ public class PolarUIController {
         graphState += direction;
         
         if (isDeviceConnected) {
-            if (graphState > 5) graphState = 1;
-            if (graphState < 1) graphState = 5;
+            if (graphState > 6) graphState = 1;
+            if (graphState < 1) graphState = 6;
         } else {
-            if (graphState > 5) graphState = 0;
-            if (graphState < 0) graphState = 5;
+            if (graphState > 6) graphState = 0;
+            if (graphState < 0) graphState = 6;
         }
         
         if (graphState == 0) {
@@ -124,6 +124,19 @@ public class PolarUIController {
         } else if (graphState == 5) {
             if (toggleButton != null) toggleButton.setText("< ACC_Z >");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accZBuffer.getAsFunctionView());
+        } else if (graphState == 6) {
+            if (toggleButton != null) toggleButton.setText("< ACC_XYZ >");
+            if (graphView != null) {
+                spicy.tech.plotter.FunctionView xyzView = new spicy.tech.plotter.FunctionView(null, -1.2f, 1.1f, android.graphics.Color.BLACK);
+                xyzView.addSignal(polarConnection.getPolarManager().accXBuffer::getValueAtTime, android.graphics.Color.RED);
+                xyzView.addSignal(polarConnection.getPolarManager().accYBuffer::getValueAtTime, android.graphics.Color.GREEN);
+                xyzView.addSignal(polarConnection.getPolarManager().accZBuffer::getValueAtTime, android.graphics.Color.BLUE);
+                xyzView.setTimeProvider(polarConnection.getPolarManager().accXBuffer::getLatestTime);
+                xyzView.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
+                xyzView.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
+                xyzView.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
+                graphView.setFunctionView(xyzView);
+            }
         }
     }
 
