@@ -184,6 +184,7 @@ class DrawThread extends Thread {
     private void drawHorizontalLines(Canvas canvas, float width, float height) {
         if (functionView == null) return;
         Paint linePaint = new Paint(axisPaint);
+        linePaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{10f, 15f}, 0f));
         for (FunctionView.HorizontalLine hl : functionView.getHorizontalLines()) {
             linePaint.setColor(hl.color);
             linePaint.setStrokeWidth(hl.strokeWidth);
