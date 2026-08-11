@@ -123,7 +123,16 @@ public class PolarUIController {
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accYBuffer.getAsFunctionView());
         } else if (graphState == 5) {
             if (toggleButton != null) toggleButton.setText("< ACC_Z >");
-            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accZBuffer.getAsFunctionView());
+            if (graphView != null) {
+                spicy.tech.plotter.FunctionView zCompositeView = new spicy.tech.plotter.FunctionView(null, -1.2f, 1.1f, android.graphics.Color.BLACK);
+                zCompositeView.addSignal(polarConnection.getPolarManager().accZBuffer::getValueAtTime, android.graphics.Color.BLUE);
+                zCompositeView.addSignal(polarConnection.getPolarManager().accZFilteredBuffer::getValueAtTime, android.graphics.Color.RED);
+                zCompositeView.setTimeProvider(polarConnection.getPolarManager().accZBuffer::getLatestTime);
+                zCompositeView.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
+                zCompositeView.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
+                zCompositeView.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
+                graphView.setFunctionView(zCompositeView);
+            }
         } else if (graphState == 6) {
             if (toggleButton != null) toggleButton.setText("< ACC_XYZ >");
             if (graphView != null) {

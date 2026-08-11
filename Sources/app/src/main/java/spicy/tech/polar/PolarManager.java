@@ -32,6 +32,9 @@ public class PolarManager extends PolarManagerBase {
             1f, android.graphics.Color.GREEN);
     public final spicy.tech.plotter.DataBuffer accZBuffer = new spicy.tech.plotter.DataBuffer("ACC_Z", 200f, 1800, -1f,
             1f, android.graphics.Color.BLUE);
+    public final spicy.tech.plotter.DataBuffer accZFilteredBuffer = new spicy.tech.plotter.DataBuffer("ACC_Z_IFFT", 200f, 1800, -1f,
+            1f, android.graphics.Color.RED);
+    private spicy.tech.operations.FFTStreamProcessor accZProcessor = null;
 
     public interface DrawListener {
         void requestDraw();
@@ -71,6 +74,13 @@ public class PolarManager extends PolarManagerBase {
         accZBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
         accZBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
         accZBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
+
+        accZFilteredBuffer.setAutoScale(true);
+        accZFilteredBuffer.setAutoScaleLimits(-1.2f, 1.1f);
+        accZFilteredBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
+        accZFilteredBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
+        accZFilteredBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
+        accZProcessor = new spicy.tech.operations.FFTStreamProcessor(256, 200f, 1f, 10f, accZFilteredBuffer);
     }
 
     private void LayoutSetTextAcc(String msg) {
@@ -222,10 +232,12 @@ public class PolarManager extends PolarManagerBase {
                                         accXBuffer.addData(time, (float) (x / mod));
                                         accYBuffer.addData(time, (float) (y / mod));
                                         accZBuffer.addData(time, (float) (z / mod));
+                                        if (accZProcessor != null) accZProcessor.process(time, (float) (z / mod));
                                     } else {
                                         accXBuffer.addData(time, 0f);
                                         accYBuffer.addData(time, 0f);
                                         accZBuffer.addData(time, 0f);
+                                        if (accZProcessor != null) accZProcessor.process(time, 0f);
                                     }
                                 }
                                 if (lastSampleData != null) {
@@ -356,10 +368,12 @@ public class PolarManager extends PolarManagerBase {
                                             accXBuffer.addData(time, (float) (x / mod));
                                             accYBuffer.addData(time, (float) (y / mod));
                                             accZBuffer.addData(time, (float) (z / mod));
+                                            if (accZProcessor != null) accZProcessor.process(time, (float) (z / mod));
                                         } else {
                                             accXBuffer.addData(time, 0f);
                                             accYBuffer.addData(time, 0f);
                                             accZBuffer.addData(time, 0f);
+                                            if (accZProcessor != null) accZProcessor.process(time, 0f);
                                         }
                                     }
                                     if (lastSampleData != null) {
