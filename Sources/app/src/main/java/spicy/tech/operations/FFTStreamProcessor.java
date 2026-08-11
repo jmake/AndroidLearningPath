@@ -8,8 +8,8 @@ public class FFTStreamProcessor {
     private final float[] times;
     private int count = 0;
     private final float sampleRate;
-    private final float minFreq;
-    private final float maxFreq;
+    private float minFreq;
+    private float maxFreq;
     private final DataBuffer outputBuffer;
 
     public FFTStreamProcessor(int n, float sampleRate, float minFreq, float maxFreq, DataBuffer outputBuffer) {
@@ -20,6 +20,14 @@ public class FFTStreamProcessor {
         this.minFreq = minFreq;
         this.maxFreq = maxFreq;
         this.outputBuffer = outputBuffer;
+    }
+
+    public void setMinFreq(float minFreq) {
+        this.minFreq = minFreq;
+    }
+
+    public void setMaxFreq(float maxFreq) {
+        this.maxFreq = maxFreq;
     }
 
     public void process(float time, float value) {
@@ -37,7 +45,7 @@ public class FFTStreamProcessor {
             FFT.bandpassFilter(window, sampleRate, minFreq, maxFreq);
 
             for (int i = 0; i < N; i++) {
-                outputBuffer.addData(times[i], (float) window[i].real);
+                outputBuffer.addData(times[i], (float) window[i].real * 2.0f);
             }
 
             int overlap = N / 2;

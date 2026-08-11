@@ -80,7 +80,7 @@ public class PolarManager extends PolarManagerBase {
         accZFilteredBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
         accZFilteredBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
         accZFilteredBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
-        accZProcessor = new spicy.tech.operations.FFTStreamProcessor(256, 200f, 1f, 10f, accZFilteredBuffer);
+        accZProcessor = new spicy.tech.operations.FFTStreamProcessor(256, 200f, 0.1f, 10f, accZFilteredBuffer);
     }
 
     private void LayoutSetTextAcc(String msg) {

@@ -41,6 +41,7 @@ public class FFT {
         for (int i = 0; i < n; i++) {
             float freq = (float) i * sampleRate / n;
             if (i > n / 2) freq = (float) (n - i) * sampleRate / n;
+            if (i == 0) continue;
             if (freq < minFreq || freq > maxFreq) {
                 data[i].real = 0;
                 data[i].imag = 0;
