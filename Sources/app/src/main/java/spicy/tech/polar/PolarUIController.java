@@ -51,7 +51,7 @@ public class PolarUIController {
         }
         
         if (toggleButton != null) {
-            toggleButton.setText("Math >");
+            toggleButton.setText("SyntheticECG");
             toggleButton.setSwipeListener(new SwipeableButton.SwipeListener() {
                 @Override
                 public void onSwipeLeft() {
@@ -72,7 +72,7 @@ public class PolarUIController {
                 scannerUI.onDeviceConnected(deviceName);
                 activity.runOnUiThread(() -> {
                     graphState = 1;
-                    if (toggleButton != null) toggleButton.setText("HR >");
+                    if (toggleButton != null) toggleButton.setText("< HR >");
                     if (graphView != null) {
                         graphView.setFunctionView(polarConnection.getPolarManager().hrBuffer.getAsFunctionView());
                         graphView.resetGraph();
@@ -86,7 +86,7 @@ public class PolarUIController {
                 scannerUI.onDeviceDisconnected();
                 activity.runOnUiThread(() -> {
                     graphState = 0;
-                    if (toggleButton != null) toggleButton.setText("Math >");
+                    if (toggleButton != null) toggleButton.setText("< Math >");
                     if (graphView != null) {
                         graphView.setFunctionView(new SyntheticECGView());
                     }
@@ -107,22 +107,22 @@ public class PolarUIController {
         }
         
         if (graphState == 0) {
-            if (toggleButton != null) toggleButton.setText("Math >");
+            if (toggleButton != null) toggleButton.setText("< Math >");
             if (graphView != null) graphView.setFunctionView(new SyntheticECGView());
         } else if (graphState == 1) {
-            if (toggleButton != null) toggleButton.setText("HR >");
+            if (toggleButton != null) toggleButton.setText("< HR >");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().hrBuffer.getAsFunctionView());
         } else if (graphState == 2) {
-            if (toggleButton != null) toggleButton.setText("ACC >");
+            if (toggleButton != null) toggleButton.setText("< ACC >");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accBuffer.getAsFunctionView());
         } else if (graphState == 3) {
-            if (toggleButton != null) toggleButton.setText("ACC_X >");
+            if (toggleButton != null) toggleButton.setText("< ACC_X >");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accXBuffer.getAsFunctionView());
         } else if (graphState == 4) {
-            if (toggleButton != null) toggleButton.setText("ACC_Y >");
+            if (toggleButton != null) toggleButton.setText("< ACC_Y >");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accYBuffer.getAsFunctionView());
         } else if (graphState == 5) {
-            if (toggleButton != null) toggleButton.setText("ACC_Z >");
+            if (toggleButton != null) toggleButton.setText("< ACC_Z >");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accZBuffer.getAsFunctionView());
         }
     }
