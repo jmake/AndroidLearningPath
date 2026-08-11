@@ -190,10 +190,12 @@
 
             <spicy.tech.tools.SwipeableButton
                 android:id="@+id/button_toggle_graph"
+                style="?android:attr/buttonStyle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="Math >" 
+                android:gravity="center"
+                android:text="---" 
             />
 
             <Button
