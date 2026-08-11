@@ -1,3 +1,4 @@
+// Candidate to be refactored
 package spicy.tech.concept2;
 
 import android.annotation.SuppressLint;

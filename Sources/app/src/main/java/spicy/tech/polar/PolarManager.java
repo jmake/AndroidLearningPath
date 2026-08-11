@@ -1,3 +1,4 @@
+// Candidate to be refactored
 package spicy.tech.polar;
 
 import android.content.Context;
