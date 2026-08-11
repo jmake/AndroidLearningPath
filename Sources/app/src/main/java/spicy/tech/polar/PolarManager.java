@@ -38,12 +38,12 @@ public class PolarManager extends PolarManagerBase {
         super(context);
         hrBuffer.setAutoScale(true);
         hrBuffer.setAutoScaleLimits(40f, 200f);
-        hrBuffer.addHorizontalLine(110f, android.graphics.Color.BLUE, 4f);
-        hrBuffer.addHorizontalLine(135f, android.graphics.Color.GREEN, 4f);
-        hrBuffer.addHorizontalLine(146f, android.graphics.Color.YELLOW, 4f);
-        hrBuffer.addHorizontalLine(151f, android.graphics.Color.rgb(255, 165, 0), 4f);
-        hrBuffer.addHorizontalLine(156f, android.graphics.Color.RED, 4f);
-        hrBuffer.addHorizontalLine(168f, android.graphics.Color.rgb(139, 0, 0), 4f);
+        hrBuffer.addHorizontalLine(110f, android.graphics.Color.LTGRAY, 4f);
+        hrBuffer.addHorizontalLine(135f, android.graphics.Color.BLUE, 4f);
+        hrBuffer.addHorizontalLine(146f, android.graphics.Color.GREEN, 4f);
+        hrBuffer.addHorizontalLine(151f, android.graphics.Color.YELLOW, 4f);
+        hrBuffer.addHorizontalLine(156f, android.graphics.Color.rgb(255, 165, 0), 4f);
+        hrBuffer.addHorizontalLine(168f, android.graphics.Color.RED, 4f);
         
         accXBuffer.setAutoScale(true);
         accXBuffer.setAutoScaleLimits(-1.1f, 1.1f);
