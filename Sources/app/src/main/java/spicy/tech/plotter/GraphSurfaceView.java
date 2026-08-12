@@ -38,6 +38,13 @@ public class GraphSurfaceView extends SurfaceView implements SurfaceHolder.Callb
         }
     }
 
+    private Runnable doubleTapListener;
+    private android.view.GestureDetector gestureDetector;
+
+    public void setOnDoubleTapListener(Runnable listener) {
+        this.doubleTapListener = listener;
+    }
+
     private void init() {
         getHolder().addCallback(this);
         scaleDetector = new ScaleGestureDetector(getContext(), new ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -51,11 +58,22 @@ public class GraphSurfaceView extends SurfaceView implements SurfaceHolder.Callb
                 return true;
             }
         });
+        gestureDetector = new android.view.GestureDetector(getContext(), new android.view.GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDoubleTap(MotionEvent e) {
+                if (doubleTapListener != null) {
+                    doubleTapListener.run();
+                    return true;
+                }
+                return super.onDoubleTap(e);
+            }
+        });
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         scaleDetector.onTouchEvent(event);
+        gestureDetector.onTouchEvent(event);
         return true;
     }
 

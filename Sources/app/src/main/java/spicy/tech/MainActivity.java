@@ -91,6 +91,10 @@ public class MainActivity extends Activity {
         android.widget.Button resetButton = findViewById(R.id.button_reset);
         spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
         resetButton.setOnClickListener(v -> graphView.resetGraph());
+
+        android.view.ViewGroup root = (android.view.ViewGroup) graphView.getParent();
+        spicy.tech.plotter.FullScreenManager fullScreenManager = new spicy.tech.plotter.FullScreenManager(this, root, graphView);
+        graphView.setOnDoubleTapListener(fullScreenManager::toggleFullScreen);
     }
 
     private void LayoutSetText(String msg) {
