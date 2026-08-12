@@ -21,20 +21,7 @@ public class PolarManager extends PolarManagerBase {
     private Disposable ppiDisposable;
     private Disposable accDisposable;
 
-    public final spicy.tech.plotter.DataBuffer accBuffer = new spicy.tech.plotter.DataBuffer("ACC", 200f, 1800, 0f,
-            3000f, android.graphics.Color.BLUE);
-    public final spicy.tech.plotter.DataBuffer hrBuffer = new spicy.tech.plotter.DataBuffer("HR", 1f, 1800, 40f, 200f,
-            android.graphics.Color.RED);
-
-    public final spicy.tech.plotter.DataBuffer accXBuffer = new spicy.tech.plotter.DataBuffer("ACC_X", 200f, 1800, -1f,
-            1f, android.graphics.Color.RED);
-    public final spicy.tech.plotter.DataBuffer accYBuffer = new spicy.tech.plotter.DataBuffer("ACC_Y", 200f, 1800, -1f,
-            1f, android.graphics.Color.GREEN);
-    public final spicy.tech.plotter.DataBuffer accZBuffer = new spicy.tech.plotter.DataBuffer("ACC_Z", 200f, 1800, -1f,
-            1f, android.graphics.Color.BLUE);
-    public final spicy.tech.plotter.DataBuffer accZFilteredBuffer = new spicy.tech.plotter.DataBuffer("ACC_Z_IFFT", 200f, 1800, -1f,
-            1f, android.graphics.Color.RED);
-    private spicy.tech.operations.FFTStreamProcessor accZProcessor = null;
+    public final spicy.tech.polar.PolarDataRouter dataRouter = new spicy.tech.polar.PolarDataRouter();
 
     public interface DrawListener {
         void requestDraw();
@@ -48,39 +35,7 @@ public class PolarManager extends PolarManagerBase {
 
     public PolarManager(Context context) {
         super(context);
-        hrBuffer.setAutoScale(true);
-        hrBuffer.setAutoScaleLimits(40f, 200f);
-        hrBuffer.addHorizontalLine(110f, android.graphics.Color.LTGRAY, 4f);
-        hrBuffer.addHorizontalLine(135f, android.graphics.Color.BLUE, 4f);
-        hrBuffer.addHorizontalLine(146f, android.graphics.Color.GREEN, 4f);
-        hrBuffer.addHorizontalLine(151f, android.graphics.Color.YELLOW, 4f);
-        hrBuffer.addHorizontalLine(156f, android.graphics.Color.rgb(255, 165, 0), 4f);
-        hrBuffer.addHorizontalLine(168f, android.graphics.Color.RED, 4f);
 
-        accXBuffer.setAutoScale(true);
-        accXBuffer.setAutoScaleLimits(-1.2f, 1.1f);
-        accXBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
-        accXBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
-        accXBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
-
-        accYBuffer.setAutoScale(true);
-        accYBuffer.setAutoScaleLimits(-1.2f, 1.1f);
-        accYBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
-        accYBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
-        accYBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
-
-        accZBuffer.setAutoScale(true);
-        accZBuffer.setAutoScaleLimits(-1.2f, 1.1f);
-        accZBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
-        accZBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
-        accZBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
-
-        accZFilteredBuffer.setAutoScale(true);
-        accZFilteredBuffer.setAutoScaleLimits(-1.2f, 1.1f);
-        accZFilteredBuffer.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
-        accZFilteredBuffer.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
-        accZFilteredBuffer.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
-        accZProcessor = new spicy.tech.operations.FFTStreamProcessor(256, 200f, 0.1f, 10f, accZFilteredBuffer);
     }
 
     private void LayoutSetTextAcc(String msg) {
@@ -146,7 +101,7 @@ public class PolarManager extends PolarManagerBase {
 
                         float time = (float) sampleData[0];
                         float hr = (float) sampleData[1];
-                        hrBuffer.addData(time, hr);
+                        dataRouter.routeHeartRate(time, hr);
 
                         LayoutSetTextHr(java.util.Arrays.toString(sampleData));
                     }
@@ -224,21 +179,7 @@ public class PolarManager extends PolarManagerBase {
                                     double x = sampleData[1];
                                     double y = sampleData[2];
                                     double z = sampleData[3];
-                                    double mod = Math.sqrt(x * x + y * y + z * z);
-                                    float magnitude = (float) mod;
-                                    accBuffer.addData(time, magnitude);
-
-                                    if (mod > 0) {
-                                        accXBuffer.addData(time, (float) (x / mod));
-                                        accYBuffer.addData(time, (float) (y / mod));
-                                        accZBuffer.addData(time, (float) (z / mod));
-                                        if (accZProcessor != null) accZProcessor.process(time, (float) (z / mod));
-                                    } else {
-                                        accXBuffer.addData(time, 0f);
-                                        accYBuffer.addData(time, 0f);
-                                        accZBuffer.addData(time, 0f);
-                                        if (accZProcessor != null) accZProcessor.process(time, 0f);
-                                    }
+                                    dataRouter.routeAccelerometer(time, x, y, z);
                                 }
                                 if (lastSampleData != null) {
                                     LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));
@@ -360,21 +301,7 @@ public class PolarManager extends PolarManagerBase {
                                         double x = sampleData[1];
                                         double y = sampleData[2];
                                         double z = sampleData[3];
-                                        double mod = Math.sqrt(x * x + y * y + z * z);
-                                        float magnitude = (float) mod;
-                                        accBuffer.addData(time, magnitude);
-
-                                        if (mod > 0) {
-                                            accXBuffer.addData(time, (float) (x / mod));
-                                            accYBuffer.addData(time, (float) (y / mod));
-                                            accZBuffer.addData(time, (float) (z / mod));
-                                            if (accZProcessor != null) accZProcessor.process(time, (float) (z / mod));
-                                        } else {
-                                            accXBuffer.addData(time, 0f);
-                                            accYBuffer.addData(time, 0f);
-                                            accZBuffer.addData(time, 0f);
-                                            if (accZProcessor != null) accZProcessor.process(time, 0f);
-                                        }
+                                        dataRouter.routeAccelerometer(time, x, y, z);
                                     }
                                     if (lastSampleData != null) {
                                         LayoutSetTextAcc(java.util.Arrays.toString(lastSampleData));

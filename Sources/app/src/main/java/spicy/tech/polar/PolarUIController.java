@@ -74,7 +74,7 @@ public class PolarUIController {
                     graphState = 1;
                     if (toggleButton != null) toggleButton.setText("< HR >");
                     if (graphView != null) {
-                        graphView.setFunctionView(polarConnection.getPolarManager().hrBuffer.getAsFunctionView());
+                        graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.hrBuffer.getAsFunctionView());
                         graphView.resetGraph();
                     }
                 });
@@ -111,23 +111,22 @@ public class PolarUIController {
             if (graphView != null) graphView.setFunctionView(new SyntheticECGView());
         } else if (graphState == 1) {
             if (toggleButton != null) toggleButton.setText("< HR >");
-            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().hrBuffer.getAsFunctionView());
+            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.hrBuffer.getAsFunctionView());
         } else if (graphState == 2) {
             if (toggleButton != null) toggleButton.setText("< ACC >");
-            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accBuffer.getAsFunctionView());
+            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.accBuffer.getAsFunctionView());
         } else if (graphState == 3) {
             if (toggleButton != null) toggleButton.setText("< ACC_X >");
-            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accXBuffer.getAsFunctionView());
+            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.accXBuffer.getAsFunctionView());
         } else if (graphState == 4) {
             if (toggleButton != null) toggleButton.setText("< ACC_Y >");
-            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().accYBuffer.getAsFunctionView());
+            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.accYBuffer.getAsFunctionView());
         } else if (graphState == 5) {
             if (toggleButton != null) toggleButton.setText("< ACC_Z >");
             if (graphView != null) {
-                spicy.tech.plotter.FunctionView zCompositeView = new spicy.tech.plotter.FunctionView(null, -1.2f, 1.1f, android.graphics.Color.BLACK);
-                zCompositeView.addSignal(polarConnection.getPolarManager().accZBuffer::getValueAtTime, android.graphics.Color.BLUE);
-                zCompositeView.addSignal(polarConnection.getPolarManager().accZFilteredBuffer::getValueAtTime, android.graphics.Color.RED);
-                zCompositeView.setTimeProvider(polarConnection.getPolarManager().accZBuffer::getLatestTime);
+                spicy.tech.plotter.FunctionView zCompositeView = new spicy.tech.plotter.FunctionView(polarConnection.getPolarManager().dataRouter.accZBuffer::getValueAtTime, -1.2f, 1.1f, android.graphics.Color.BLUE);
+                zCompositeView.addSignal(polarConnection.getPolarManager().dataRouter.accZFilteredBuffer::getValueAtTime, android.graphics.Color.RED);
+                zCompositeView.setTimeProvider(polarConnection.getPolarManager().dataRouter.accZBuffer::getLatestTime);
                 zCompositeView.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
                 zCompositeView.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
                 zCompositeView.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);
@@ -137,10 +136,10 @@ public class PolarUIController {
             if (toggleButton != null) toggleButton.setText("< ACC_XYZ >");
             if (graphView != null) {
                 spicy.tech.plotter.FunctionView xyzView = new spicy.tech.plotter.FunctionView(null, -1.2f, 1.1f, android.graphics.Color.BLACK);
-                xyzView.addSignal(polarConnection.getPolarManager().accXBuffer::getValueAtTime, android.graphics.Color.RED);
-                xyzView.addSignal(polarConnection.getPolarManager().accYBuffer::getValueAtTime, android.graphics.Color.GREEN);
-                xyzView.addSignal(polarConnection.getPolarManager().accZBuffer::getValueAtTime, android.graphics.Color.BLUE);
-                xyzView.setTimeProvider(polarConnection.getPolarManager().accXBuffer::getLatestTime);
+                xyzView.addSignal(polarConnection.getPolarManager().dataRouter.accXBuffer::getValueAtTime, android.graphics.Color.RED);
+                xyzView.addSignal(polarConnection.getPolarManager().dataRouter.accYBuffer::getValueAtTime, android.graphics.Color.GREEN);
+                xyzView.addSignal(polarConnection.getPolarManager().dataRouter.accZBuffer::getValueAtTime, android.graphics.Color.BLUE);
+                xyzView.setTimeProvider(polarConnection.getPolarManager().dataRouter.accXBuffer::getLatestTime);
                 xyzView.addHorizontalLine(1f, android.graphics.Color.BLACK, 4f);
                 xyzView.addHorizontalLine(-1f, android.graphics.Color.BLACK, 4f);
                 xyzView.addHorizontalLine(0f, android.graphics.Color.BLACK, 2f);

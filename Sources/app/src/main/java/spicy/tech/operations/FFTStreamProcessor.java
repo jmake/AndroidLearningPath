@@ -38,14 +38,13 @@ public class FFTStreamProcessor {
         if (count == N) {
             Complex[] window = new Complex[N];
             for (int i = 0; i < N; i++) {
-                double multiplier = 0.5 * (1 - Math.cos(2 * Math.PI * i / (N - 1)));
-                window[i] = new Complex(buffer[i].real * multiplier, 0);
+                window[i] = new Complex(buffer[i].real, 0);
             }
 
             FFT.bandpassFilter(window, sampleRate, minFreq, maxFreq);
 
-            for (int i = 0; i < N; i++) {
-                outputBuffer.addData(times[i], (float) window[i].real * 2.0f);
+            for (int i = N / 2; i < N; i++) {
+                outputBuffer.addData(times[i], (float) window[i].real);
             }
 
             int overlap = N / 2;
