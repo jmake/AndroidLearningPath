@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
         super.onDestroy();
         LoggingThreadOnDestroy();
         
+        spicy.tech.aispeech.TextToSpeechManager.getInstance(getApplicationContext()).shutdown();
+        
         if (polarUIController != null) {
             try {
                 polarUIController.onDestroy();
