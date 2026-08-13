@@ -12,10 +12,38 @@ public class TextToSpeechManager {
     private boolean isInitialized = false;
     private final Queue<String> messageQueue = new LinkedList<>();
 
+    public interface PlaybackCallback {
+        void onPlaybackComplete();
+    }
+    
+    private PlaybackCallback currentPlaybackCallback;
+
     private TextToSpeechManager(Context context) {
         textToSpeech = new TextToSpeech(context.getApplicationContext(), status -> {
             if (status == TextToSpeech.SUCCESS) {
                 textToSpeech.setLanguage(Locale.US);
+                
+                textToSpeech.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                    @Override
+                    public void onStart(String utteranceId) {}
+                    
+                    @Override
+                    public void onDone(String utteranceId) {
+                        if (currentPlaybackCallback != null) {
+                            currentPlaybackCallback.onPlaybackComplete();
+                            currentPlaybackCallback = null;
+                        }
+                    }
+                    
+                    @Override
+                    public void onError(String utteranceId) {
+                        if (currentPlaybackCallback != null) {
+                            currentPlaybackCallback.onPlaybackComplete();
+                            currentPlaybackCallback = null;
+                        }
+                    }
+                });
+                
                 isInitialized = true;
                 flushQueue();
             }
@@ -30,10 +58,20 @@ public class TextToSpeechManager {
     }
 
     public void speak(String text) {
+        speak(text, null);
+    }
+
+    public void speak(String text, PlaybackCallback callback) {
+        this.currentPlaybackCallback = callback;
         if (isInitialized) {
-            textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, null);
+            String utteranceId = java.util.UUID.randomUUID().toString();
+            textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
         } else {
             messageQueue.add(text);
+            if (callback != null) {
+                callback.onPlaybackComplete();
+                currentPlaybackCallback = null;
+            }
         }
     }
 

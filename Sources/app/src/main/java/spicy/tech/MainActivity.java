@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
     
     private PolarUIController polarUIController;
     private Concept2UIController concept2UIController;
+    private spicy.tech.aispeech.AISpeechUIController aiSpeechUIController;
 
     private int row = 0;
     private long time0 = 0;
@@ -44,6 +45,9 @@ public class MainActivity extends Activity {
         
         concept2UIController = new Concept2UIController(this);
         concept2UIController.onCreate();
+        
+        aiSpeechUIController = new spicy.tech.aispeech.AISpeechUIController(this);
+        aiSpeechUIController.onCreate();
     }
 
     @Override
@@ -64,6 +68,9 @@ public class MainActivity extends Activity {
 
         if (polarUIController != null) {
             polarUIController.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        }
+        if (aiSpeechUIController != null) {
+            aiSpeechUIController.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
     }
 
