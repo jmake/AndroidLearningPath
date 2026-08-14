@@ -12,6 +12,11 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     private long startTimestampMillis;
     private long lastLapTimestampMillis;
     private long lastTrackpointTimestampMillis;
+    private int currentSport = 15;
+    
+    public void setCurrentSport(int sport) {
+        this.currentSport = sport;
+    }
     
     private static final long FIT_EPOCH_MS;
     static {
@@ -123,7 +128,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
         int elapsed = (int)((endTimestampMillis - lastLapTimestampMillis) / 1000);
         bb.putInt(elapsed * 1000);
         bb.putInt(elapsed * 1000);
-        bb.put((byte) 15);
+        bb.put((byte) currentSport);
         try { records.write(bb.array()); } catch (Exception e){}
     }
 
@@ -155,7 +160,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
         int elapsed = (int)((endTimestampMillis - startTimestampMillis) / 1000);
         bb.putInt(elapsed * 1000);
         bb.putInt(elapsed * 1000);
-        bb.put((byte) 15);
+        bb.put((byte) 18);
         try { records.write(bb.array()); } catch (Exception e){}
     }
 

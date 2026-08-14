@@ -39,9 +39,14 @@ public class RowingTestFit {
                     
                     long currentTimestamp = startTimestamp + (t * 1000L);
                     
-                    if (t == 100 || t == 200) {
+                    if (t == 100) {
                         byte[] newLap = formatter.newLap(currentTimestamp);
                         if (newLap != null) outputStream.write(newLap);
+                        ((FitTelemetryFormatter)formatter).setCurrentSport(1);
+                    } else if (t == 190) {
+                        byte[] newLap = formatter.newLap(currentTimestamp);
+                        if (newLap != null) outputStream.write(newLap);
+                        ((FitTelemetryFormatter)formatter).setCurrentSport(2);
                     }
                     
                     byte[] trackpoint = formatter.format(currentTimestamp, hr, power);
