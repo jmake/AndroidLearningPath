@@ -15,7 +15,7 @@ public class PhysioTrackingUIController {
             .setTitle("Test Upload")
             .setMessage("Upload file?")
             .setPositiveButton("Yes", (dialog, which) -> {
-                UploaderManager.testUpload(activity);
+                RowingTest.execute(activity);
             })
             .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
             .setCancelable(false)
