@@ -1,5 +1,10 @@
 package spicy.tech.physiotracking;
 
+/*
+IMPORTANT :
+    The created .fit file can be validated in
+    https://www.fitfileviewer.com/
+*/
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
