@@ -16,20 +16,15 @@ import spicy.tech.tools.FileLogger;
 
 public class MainActivity extends Activity {
     private static final String TAG = "MainActivity";
-    private static final int CREATE_FILE_REQUEST = 100;
 
     private TextView textViewFooter = null;
-
-    private FileLogger fileLogger = null;
+    private spicy.tech.tools.FileLoggerController fileLoggerController;
     
     private PolarUIController polarUIController;
     private Concept2UIController concept2UIController;
     private spicy.tech.aispeech.AISpeechUIController aiSpeechUIController;
 
-    private int row = 0;
-    private long time0 = 0;
-    private Thread loggingThread = null;
-    private volatile boolean logging = false;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,8 +32,8 @@ public class MainActivity extends Activity {
         LayoutOnCreate();
         ResetButtonOnCreate();
         LayoutSetText("onCreate");
-
-        // LoggingThreadOnCreate();
+        // fileLoggerController = new spicy.tech.tools.FileLoggerController(this);
+        // fileLoggerController.onCreate();
         
         polarUIController = new PolarUIController(this);
         polarUIController.onCreate();
@@ -54,8 +49,10 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == CREATE_FILE_REQUEST && resultCode == RESULT_OK && data != null) {
-            LoggingThreadOnActivityResult(data);
+        if (requestCode == spicy.tech.tools.FileLoggerController.CREATE_FILE_REQUEST && resultCode == RESULT_OK && data != null) {
+            if (fileLoggerController != null) {
+                fileLoggerController.onActivityResult(data);
+            }
         }
     }
 
@@ -77,7 +74,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        LoggingThreadOnDestroy();
+        if (fileLoggerController != null) {
+            fileLoggerController.onDestroy();
+        }
         
         spicy.tech.aispeech.TextToSpeechManager.getInstance(getApplicationContext()).shutdown();
         
@@ -114,54 +113,4 @@ public class MainActivity extends Activity {
         textViewFooter.setText(msg);
     }
 
-    // LoggingThread
-    private void LoggingThreadOnCreate() {
-        fileLogger = new FileLogger(this);
-        startActivityForResult(fileLogger.createFilePickerIntent(), CREATE_FILE_REQUEST);
-    }
-
-    private void LoggingThreadOnActivityResult(Intent data) {
-        if (fileLogger == null)
-            return;
-
-        time0 = System.currentTimeMillis();
-        fileLogger.setFileUri(data.getData());
-        fileLogger.append("time;value1;value2;value3");
-        LoggingThreadStart();
-    }
-
-    private void LoggingThreadStart() {
-        if (fileLogger == null)
-            return;
-
-        logging = true;
-        loggingThread = new Thread(() -> {
-            String msg = "";
-            while (logging) {
-                long time = System.currentTimeMillis();
-                long value1 = time - time0;
-                int value2 = row;
-                double value3 = Math.sin(2.0 * Math.PI * value1 / 1000.0);
-
-                msg = time + ";" + value1 + ";" + value2 + ";" + value3;
-                fileLogger.append(msg);
-                row++;
-
-                try {
-                    Thread.sleep(10);
-                } catch (InterruptedException e) {
-                    return;
-                }
-            }
-        });
-        loggingThread.start();
-    }
-
-    protected void LoggingThreadOnDestroy() {
-        if (loggingThread == null)
-            return;
-
-        logging = false;
-        loggingThread.interrupt();
-    }
 }
