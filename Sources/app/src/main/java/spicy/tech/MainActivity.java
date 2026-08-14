@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private PolarUIController polarUIController;
     private Concept2UIController concept2UIController;
     private spicy.tech.aispeech.AISpeechUIController aiSpeechUIController;
+    private spicy.tech.physiotracking.PhysioTrackingUIController physioTrackingUIController;
 
 
 
@@ -43,6 +44,9 @@ public class MainActivity extends Activity {
         
         aiSpeechUIController = new spicy.tech.aispeech.AISpeechUIController(this);
         aiSpeechUIController.onCreate();
+        
+        physioTrackingUIController = new spicy.tech.physiotracking.PhysioTrackingUIController(this);
+        physioTrackingUIController.onCreate();
     }
 
     @Override
