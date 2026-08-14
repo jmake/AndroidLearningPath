@@ -160,7 +160,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
         int elapsed = (int)((endTimestampMillis - startTimestampMillis) / 1000);
         bb.putInt(elapsed * 1000);
         bb.putInt(elapsed * 1000);
-        bb.put((byte) 18);
+        bb.put((byte) currentSport);
         try { records.write(bb.array()); } catch (Exception e){}
     }
 

@@ -91,6 +91,9 @@ public abstract class PolarManagerBase {
             public void deviceDisconnected(@NonNull PolarDeviceInfo deviceInfo) {
                 LayoutSetText("[deviceDisconnected] " + deviceInfo.getDeviceId());
                 stopLogging();
+                if (hrLogger.getFilePath() != null) {
+                    spicy.tech.physiotracking.FitPostProcessor.processAndUpload(context, hrLogger.getFilePath());
+                }
                 onDeviceDisconnectedCustom();
             }
 

@@ -1,0 +1,84 @@
+package spicy.tech.physiotracking;
+
+import android.content.Context;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+
+public class FitPostProcessor {
+
+    public static void processAndUpload(Context context, String txtFilePath) {
+        try {
+            File txtFile = new File(txtFilePath);
+            if (!txtFile.exists()) return;
+            
+            FitTelemetryFormatter formatter = new FitTelemetryFormatter();
+            formatter.setCurrentSport(1); // Hardcoded to Running
+            
+            long absoluteStartTimeMs = System.currentTimeMillis();
+            long startTime = -1;
+            try {
+                String[] nParts = txtFile.getName().replace("_HR.txt", "").replace(".txt", "").split("_");
+                absoluteStartTimeMs = Long.parseLong(nParts[nParts.length - 1]);
+                android.util.Log.i("FitPostProcessor", "Extracted base timestamp from filename: " + absoluteStartTimeMs);
+            } catch (Exception e) { 
+                android.util.Log.w("FitPostProcessor", "Failed to extract timestamp, using current system time.");
+            }
+            
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                android.widget.Toast.makeText(context, "Upload started...", android.widget.Toast.LENGTH_SHORT).show();
+            });
+            
+            BufferedReader reader = new BufferedReader(new FileReader(txtFile));
+            String line;
+            int count = 0;
+            
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split(",");
+                if (parts.length >= 2) {
+                    try {
+                        double relativeTimeSec = Double.parseDouble(parts[0].trim());
+                        int hr = (int) Double.parseDouble(parts[1].trim());
+                        
+                        long timestampMs = absoluteStartTimeMs + (long)(relativeTimeSec * 1000.0);
+                        
+                        if (startTime == -1) {
+                            startTime = timestampMs;
+                            formatter.initialize("Running", startTime);
+                            android.util.Log.i("FitPostProcessor", "Initialized FIT formatting at absolute MS: " + startTime);
+                        }
+                        
+                        formatter.format(timestampMs, hr, 0); // Ignore power for now
+                        count++;
+                    } catch (NumberFormatException e) {
+                        // Ignore malformed rows or headers
+                    }
+                }
+            }
+            android.util.Log.i("FitPostProcessor", "Parsed " + count + " HR trackpoints.");
+            reader.close();
+            
+            if (startTime != -1) {
+                byte[] fitPayload = formatter.getFileFooter();
+                String outName = txtFile.getName().replace(".txt", ".fit");
+                if (!outName.endsWith(".fit")) outName += ".fit";
+                
+                try {
+                    File outFile = new File(txtFile.getParentFile(), outName);
+                    java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
+                    fos.write(fitPayload);
+                    fos.close();
+                    android.util.Log.i("FitPostProcessor", "Saved local FIT file: " + outFile.getAbsolutePath());
+                    android.media.MediaScannerConnection.scanFile(context, new String[]{outFile.getAbsolutePath()}, null, null);
+                } catch (Exception ex) {
+                    android.util.Log.e("FitPostProcessor", "Failed to save local FIT file", ex);
+                }
+                
+                UploaderManager.uploadActivity(context, fitPayload, outName);
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
