@@ -1,25 +1,24 @@
 package spicy.tech.physiotracking;
 
 import android.content.Context;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
 
-public abstract class BaseLogger {
-    protected BufferedWriter writer;
+public abstract class BaseLoggerBinary {
+    protected FileOutputStream outputStream;
     protected String filePath;
     protected Context context;
-    protected TelemetryFormatter formatter;
+    protected TelemetryFormatterBinary formatter;
 
-    public void setFormatter(TelemetryFormatter formatter) {
+    public void setFormatter(TelemetryFormatterBinary formatter) {
         this.formatter = formatter;
     }
 
     public void open(Context context, String filenamePrefix) {
         this.context = context;
         if (formatter == null) {
-            throw new IllegalStateException("TelemetryFormatter must be explicitly set before opening the logger.");
+            throw new IllegalStateException("TelemetryFormatterBinary must be explicitly set before opening the logger.");
         }
         
         try {
@@ -33,17 +32,26 @@ public abstract class BaseLogger {
             String extension = formatter.getFileExtension();
             File file = new File(dir, filenamePrefix.toLowerCase() + extension);
             filePath = file.getAbsolutePath();
-            writer = new BufferedWriter(new FileWriter(file, true));
+            outputStream = new FileOutputStream(file, true);
+            
+            byte[] header = formatter.getFileHeader();
+            if (header != null && header.length > 0) {
+                outputStream.write(header);
+                outputStream.flush();
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     protected void appendFormattedData(long timestamp, Object... data) {
-        if (writer != null && formatter != null) {
+        if (outputStream != null && formatter != null) {
             try {
-                writer.write(formatter.format(timestamp, data));
-                writer.flush();
+                byte[] payload = formatter.format(timestamp, data);
+                if (payload != null && payload.length > 0) {
+                    outputStream.write(payload);
+                    outputStream.flush();
+                }
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -51,13 +59,18 @@ public abstract class BaseLogger {
     }
 
     public void close() {
-        if (writer != null) {
+        if (outputStream != null && formatter != null) {
             try {
-                writer.close();
+                byte[] footer = formatter.getFileFooter();
+                if (footer != null && footer.length > 0) {
+                    outputStream.write(footer);
+                    outputStream.flush();
+                }
+                outputStream.close();
             } catch (IOException e) {
                 e.printStackTrace();
             }
-            writer = null;
+            outputStream = null;
         }
     }
 }
