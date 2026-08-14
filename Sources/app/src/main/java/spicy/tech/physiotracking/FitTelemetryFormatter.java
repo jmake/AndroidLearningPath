@@ -31,6 +31,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
         writeFileId();
         defineLap();
         defineRecord();
+        defineSession();
     }
     
     private int getFitTimestamp(long timestampMillis) {
@@ -74,6 +75,18 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
             (byte)253, 0x04, (byte)0x86,
             0x03, 0x01, 0x02,
             0x07, 0x02, (byte)0x84
+        };
+        try { records.write(def); } catch (Exception e){}
+    }
+    
+    private void defineSession() {
+        byte[] def = new byte[] {
+            0x43, 0x00, 0x00, 0x12, 0x00, 0x05,
+            (byte)253, 0x04, (byte)0x86,
+            0x02, 0x04, (byte)0x86,
+            0x07, 0x04, (byte)0x86,
+            0x08, 0x04, (byte)0x86,
+            0x05, 0x01, 0x00
         };
         try { records.write(def); } catch (Exception e){}
     }
@@ -122,9 +135,22 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
         return new byte[0];
     }
 
+    private void writeSession(long endTimestampMillis) {
+        ByteBuffer bb = ByteBuffer.allocate(18).order(ByteOrder.LITTLE_ENDIAN);
+        bb.put((byte) 0x03);
+        bb.putInt(getFitTimestamp(endTimestampMillis));
+        bb.putInt(getFitTimestamp(startTimestampMillis));
+        int elapsed = (int)((endTimestampMillis - startTimestampMillis) / 1000);
+        bb.putInt(elapsed * 1000);
+        bb.putInt(elapsed * 1000);
+        bb.put((byte) 15);
+        try { records.write(bb.array()); } catch (Exception e){}
+    }
+
     @Override
     public byte[] getFileFooter() {
         writeLap(lastTrackpointTimestampMillis);
+        writeSession(lastTrackpointTimestampMillis);
         byte[] recs = records.toByteArray();
         int dataSize = recs.length;
         
