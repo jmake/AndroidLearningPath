@@ -1,11 +1,170 @@
 package spicy.tech.physiotracking;
 
-public class FitTelemetryFormatter implements TelemetryFormatter {
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Calendar;
+import java.util.TimeZone;
+
+public class FitTelemetryFormatter implements TelemetryFormatterBinary {
+    
+    private ByteArrayOutputStream records;
+    private long startTimestampMillis;
+    private long lastLapTimestampMillis;
+    private long lastTrackpointTimestampMillis;
+    
+    private static final long FIT_EPOCH_MS;
+    static {
+        Calendar cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        cal.set(1989, Calendar.DECEMBER, 31, 0, 0, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        FIT_EPOCH_MS = cal.getTimeInMillis();
+    }
+    
+    @Override
+    public void initialize(String sport, long startTimeMillis) {
+        this.startTimestampMillis = startTimeMillis;
+        this.lastLapTimestampMillis = startTimeMillis;
+        this.records = new ByteArrayOutputStream();
+        
+        defineFileId();
+        writeFileId();
+        defineLap();
+        defineRecord();
+    }
+    
+    private int getFitTimestamp(long timestampMillis) {
+        return (int) ((timestampMillis - FIT_EPOCH_MS) / 1000);
+    }
+    
+    private void defineFileId() {
+        byte[] def = new byte[] {
+            0x40, 0x00, 0x00, 0x00, 0x00, 0x03, 
+            0x00, 0x01, 0x00,
+            0x01, 0x02, (byte)0x84,
+            0x04, 0x04, (byte)0x86
+        };
+        try { records.write(def); } catch (Exception e){}
+    }
+    
+    private void writeFileId() {
+        ByteBuffer bb = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+        bb.put((byte) 0x00);
+        bb.put((byte) 4);
+        bb.putShort((short) 255);
+        bb.putInt(getFitTimestamp(startTimestampMillis));
+        try { records.write(bb.array()); } catch (Exception e){}
+    }
+    
+    private void defineLap() {
+        byte[] def = new byte[] {
+            0x41, 0x00, 0x00, 0x13, 0x00, 0x05,
+            (byte)253, 0x04, (byte)0x86,
+            0x02, 0x04, (byte)0x86,
+            0x07, 0x04, (byte)0x86,
+            0x08, 0x04, (byte)0x86,
+            25, 0x01, 0x00
+        };
+        try { records.write(def); } catch (Exception e){}
+    }
+    
+    private void defineRecord() {
+        byte[] def = new byte[] {
+            0x42, 0x00, 0x00, 0x14, 0x00, 0x03,
+            (byte)253, 0x04, (byte)0x86,
+            0x03, 0x01, 0x02,
+            0x07, 0x02, (byte)0x84
+        };
+        try { records.write(def); } catch (Exception e){}
+    }
 
     @Override
-    public String format(long timestamp, Object... data) {
-        // Dummy: To be implemented
-        return "";
+    public byte[] getFileHeader() {
+        return new byte[0];
+    }
+
+    @Override
+    public byte[] newLap(long timestampMillis) {
+        writeLap(timestampMillis);
+        lastLapTimestampMillis = timestampMillis;
+        return new byte[0];
+    }
+    
+    private void writeLap(long endTimestampMillis) {
+        ByteBuffer bb = ByteBuffer.allocate(18).order(ByteOrder.LITTLE_ENDIAN);
+        bb.put((byte) 0x01);
+        bb.putInt(getFitTimestamp(endTimestampMillis));
+        bb.putInt(getFitTimestamp(lastLapTimestampMillis));
+        int elapsed = (int)((endTimestampMillis - lastLapTimestampMillis) / 1000);
+        bb.putInt(elapsed * 1000);
+        bb.putInt(elapsed * 1000);
+        bb.put((byte) 15);
+        try { records.write(bb.array()); } catch (Exception e){}
+    }
+
+    @Override
+    public byte[] format(long timestampMillis, Object... data) {
+        lastTrackpointTimestampMillis = timestampMillis;
+        int hr = 0;
+        int power = 0;
+        if (data != null) {
+            if (data.length > 0 && data[0] instanceof Integer) hr = (Integer) data[0];
+            if (data.length > 1 && data[1] instanceof Integer) power = (Integer) data[1];
+        }
+        
+        ByteBuffer bb = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+        bb.put((byte) 0x02);
+        bb.putInt(getFitTimestamp(timestampMillis));
+        bb.put((byte) hr);
+        bb.putShort((short) power);
+        try { records.write(bb.array()); } catch (Exception e){}
+        
+        return new byte[0];
+    }
+
+    @Override
+    public byte[] getFileFooter() {
+        writeLap(lastTrackpointTimestampMillis);
+        byte[] recs = records.toByteArray();
+        int dataSize = recs.length;
+        
+        ByteBuffer header = ByteBuffer.allocate(14).order(ByteOrder.LITTLE_ENDIAN);
+        header.put((byte) 14);
+        header.put((byte) 0x10);
+        header.putShort((short) 2085);
+        header.putInt(dataSize);
+        header.put(".FIT".getBytes());
+        int headerCrc = computeCrc(header.array(), 0, 12);
+        header.putShort((short) headerCrc);
+        
+        byte[] fullFile = new byte[14 + dataSize + 2];
+        System.arraycopy(header.array(), 0, fullFile, 0, 14);
+        System.arraycopy(recs, 0, fullFile, 14, dataSize);
+        
+        int fileCrc = computeCrc(fullFile, 0, 14 + dataSize);
+        fullFile[fullFile.length - 2] = (byte) (fileCrc & 0xFF);
+        fullFile[fullFile.length - 1] = (byte) ((fileCrc >> 8) & 0xFF);
+        
+        return fullFile;
+    }
+
+    private int computeCrc(byte[] data, int offset, int length) {
+        int crc = 0;
+        int[] crcTable = {
+            0x0000, 0xCC01, 0xD801, 0x1400, 0xF001, 0x3C00, 0x2800, 0xE401,
+            0xA001, 0x6C00, 0x7800, 0xB401, 0x5000, 0x9C01, 0x8801, 0x4400
+        };
+        for (int i = offset; i < offset + length; i++) {
+            int b = data[i] & 0xFF;
+            int tmp = crcTable[crc & 0xF];
+            crc = (crc >> 4) & 0x0FFF;
+            crc = crc ^ tmp ^ crcTable[b & 0xF];
+            
+            tmp = crcTable[crc & 0xF];
+            crc = (crc >> 4) & 0x0FFF;
+            crc = crc ^ tmp ^ crcTable[(b >> 4) & 0xF];
+        }
+        return crc;
     }
 
     @Override
