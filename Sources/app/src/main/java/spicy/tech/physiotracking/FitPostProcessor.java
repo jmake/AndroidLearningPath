@@ -13,7 +13,7 @@ public class FitPostProcessor {
             if (!txtFile.exists()) return;
             
             FitTelemetryFormatter formatter = new FitTelemetryFormatter();
-            formatter.setCurrentSport(1); // Hardcoded to Running
+            formatter.setCurrentSport(15);
             
             long absoluteStartTimeMs = System.currentTimeMillis();
             long startTime = -1;

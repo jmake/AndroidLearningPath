@@ -13,6 +13,11 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     private long lastLapTimestampMillis;
     private long lastTrackpointTimestampMillis;
     private int currentSport = 15;
+    private boolean isMultiSport = false;
+    
+    public void setMultiSport(boolean isMultiSport) {
+        this.isMultiSport = isMultiSport;
+    }
     
     public void setCurrentSport(int sport) {
         this.currentSport = sport;
@@ -65,12 +70,13 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     
     private void defineLap() {
         byte[] def = new byte[] {
-            0x41, 0x00, 0x00, 0x13, 0x00, 0x05,
+            0x41, 0x00, 0x00, 0x13, 0x00, 0x06,
             (byte)253, 0x04, (byte)0x86,
             0x02, 0x04, (byte)0x86,
             0x07, 0x04, (byte)0x86,
             0x08, 0x04, (byte)0x86,
-            25, 0x01, 0x00
+            25, 0x01, 0x00,
+            39, 0x01, 0x00
         };
         try { records.write(def); } catch (Exception e){}
     }
@@ -87,12 +93,13 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     
     private void defineSession() {
         byte[] def = new byte[] {
-            0x43, 0x00, 0x00, 0x12, 0x00, 0x05,
+            0x43, 0x00, 0x00, 0x12, 0x00, 0x06,
             (byte)253, 0x04, (byte)0x86,
             0x02, 0x04, (byte)0x86,
             0x07, 0x04, (byte)0x86,
             0x08, 0x04, (byte)0x86,
-            0x05, 0x01, 0x00
+            0x05, 0x01, 0x00,
+            0x06, 0x01, 0x00
         };
         try { records.write(def); } catch (Exception e){}
     }
@@ -121,7 +128,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     }
     
     private void writeLap(long endTimestampMillis) {
-        ByteBuffer bb = ByteBuffer.allocate(18).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer bb = ByteBuffer.allocate(19).order(ByteOrder.LITTLE_ENDIAN);
         bb.put((byte) 0x01);
         bb.putInt(getFitTimestamp(endTimestampMillis));
         bb.putInt(getFitTimestamp(lastLapTimestampMillis));
@@ -129,6 +136,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
         bb.putInt(elapsed * 1000);
         bb.putInt(elapsed * 1000);
         bb.put((byte) currentSport);
+        bb.put((byte) 0);
         try { records.write(bb.array()); } catch (Exception e){}
     }
 
@@ -153,14 +161,19 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     }
 
     private void writeSession(long endTimestampMillis) {
-        ByteBuffer bb = ByteBuffer.allocate(18).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer bb = ByteBuffer.allocate(19).order(ByteOrder.LITTLE_ENDIAN);
         bb.put((byte) 0x03);
         bb.putInt(getFitTimestamp(endTimestampMillis));
         bb.putInt(getFitTimestamp(startTimestampMillis));
         int elapsed = (int)((endTimestampMillis - startTimestampMillis) / 1000);
         bb.putInt(elapsed * 1000);
         bb.putInt(elapsed * 1000);
-        bb.put((byte) currentSport);
+        if (isMultiSport) {
+            bb.put((byte) 20);
+        } else {
+            bb.put((byte) currentSport);
+        }
+        bb.put((byte) 0);
         try { records.write(bb.array()); } catch (Exception e){}
     }
 

@@ -9,6 +9,7 @@ public class RowingTestFit {
     public static void execute(Context context) {
         try {
             FitTelemetryFormatter formatter = new FitTelemetryFormatter();
+            formatter.setMultiSport(true);
             long startTimestamp = System.currentTimeMillis();
             formatter.initialize("Rowing", startTimestamp);
 
