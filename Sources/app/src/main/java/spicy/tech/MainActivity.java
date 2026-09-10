@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
     }
 
     private void ResetButtonOnCreate() {
-        android.widget.Button resetButton = findViewById(R.id.button_reset);
+        android.widget.Button resetButton = findViewById(R.id.button_polar_2);
         spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
         resetButton.setOnClickListener(v -> graphView.resetGraph());
 

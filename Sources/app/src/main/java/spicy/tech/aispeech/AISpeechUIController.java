@@ -25,7 +25,7 @@ public class AISpeechUIController {
     private Runnable timerRunnable;
 
     public void onCreate() {
-        Button speechButton = activity.findViewById(R.id.button_reset);
+        Button speechButton = activity.findViewById(R.id.button_polar_2);
         if (speechButton != null) {
             speechButton.setText("Start Record");
             originalButtonTint = speechButton.getBackgroundTintList();
@@ -93,7 +93,7 @@ public class AISpeechUIController {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         if (requestCode == RECORD_AUDIO_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Button speechButton = activity.findViewById(R.id.button_reset);
+                Button speechButton = activity.findViewById(R.id.button_polar_2);
                 if (speechButton != null) {
                     startSpeechLoopback(speechButton);
                 }
