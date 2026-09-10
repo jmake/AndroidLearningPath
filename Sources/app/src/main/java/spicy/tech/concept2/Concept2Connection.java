@@ -237,9 +237,11 @@ public class Concept2Connection implements DeviceConnection {
                 strokeCaloriesLogger.writeArray(new double[]{
                         relativeTime,
                         char0036.elapsedTime,
+                        char0036.power,
                         char0036.strokeCalories
                 });
                 concept2Manager.addCaloriesData(char0036.elapsedTime, char0036.strokeCalories);
+                concept2Manager.addPowerData(char0036.elapsedTime, char0036.power);
             }
 
             private void handleCharacteristic003D(byte[] value) {

@@ -13,12 +13,15 @@ public class Concept2Manager {
             0f, 10f, android.graphics.Color.BLUE);
     public final spicy.tech.plotter.DataBuffer strokeCaloriesBuffer = new spicy.tech.plotter.DataBuffer("CALS", 5f,
             1800, 0f, 2000f, android.graphics.Color.RED);
+    public final spicy.tech.plotter.DataBuffer powerBuffer = new spicy.tech.plotter.DataBuffer("POWER", 5f,
+            1800, 0f, 1000f, android.graphics.Color.rgb(255, 165, 0));
 
     public Concept2Manager() {
         timeBuffer.setAutoScale(true);
         distanceBuffer.setAutoScale(true);
         currentPaceBuffer.setAutoScale(true);
         strokeCaloriesBuffer.setAutoScale(true);
+        powerBuffer.setAutoScale(true);
     }
 
     public interface DrawListener {
@@ -36,6 +39,7 @@ public class Concept2Manager {
         distanceBuffer.clear();
         currentPaceBuffer.clear();
         strokeCaloriesBuffer.clear();
+        powerBuffer.clear();
         if (drawListener != null) {
             drawListener.requestDraw();
         }
@@ -61,6 +65,13 @@ public class Concept2Manager {
 
     public synchronized void addCaloriesData(double timeElapsed, double calories) {
         strokeCaloriesBuffer.addData((float) timeElapsed, (float) calories);
+        if (drawListener != null) {
+            drawListener.requestDraw();
+        }
+    }
+
+    public synchronized void addPowerData(double timeElapsed, double power) {
+        powerBuffer.addData((float) timeElapsed, (float) power);
         if (drawListener != null) {
             drawListener.requestDraw();
         }

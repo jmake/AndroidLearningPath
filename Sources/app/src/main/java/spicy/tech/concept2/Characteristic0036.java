@@ -20,6 +20,7 @@ package spicy.tech.concept2;
 
 public class Characteristic0036 extends Concept2Characteristic {
     public double elapsedTime = 0.0;
+    public double power = 0.0;
     public double strokeCalories = 0.0;
 
     @Override
@@ -29,6 +30,10 @@ public class Characteristic0036 extends Concept2Characteristic {
         // Elapsed Time Lo, Mid, High (0.01 sec lsb)
         int elapsedRaw = (value[0] & 0xFF) | ((value[1] & 0xFF) << 8) | ((value[2] & 0xFF) << 16);
         elapsedTime = elapsedRaw * 0.01;
+
+        // Instantaneous Power Lo, Hi (1 Watt LSB)
+        int powerRaw = (value[3] & 0xFF) | ((value[4] & 0xFF) << 8);
+        power = powerRaw;
 
         // Stroke Calories Lo, Hi (1 cal/hr)
         int strokeCalsRaw = (value[5] & 0xFF) | ((value[6] & 0xFF) << 8);
