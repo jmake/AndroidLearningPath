@@ -65,6 +65,9 @@ public class UploaderManager {
                 
                 new Handler(Looper.getMainLooper()).post(() -> {
                     Toast.makeText(context, "Upload Response: " + serverResponseCode + " " + serverResponseMessage, Toast.LENGTH_LONG).show();
+                    if (serverResponseCode >= 200 && serverResponseCode < 300) {
+                        spicy.tech.aispeech.TextToSpeechManager.getInstance(context.getApplicationContext()).speak("FIT file uploaded successfully");
+                    }
                 });
                 
             } catch (Exception e) {

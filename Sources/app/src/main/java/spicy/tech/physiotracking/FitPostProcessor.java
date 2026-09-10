@@ -74,7 +74,18 @@ public class FitPostProcessor {
                     android.util.Log.e("FitPostProcessor", "Failed to save local FIT file", ex);
                 }
                 
-                UploaderManager.uploadActivity(context, fitPayload, outName);
+                final String finalFileName = outName;
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    new android.app.AlertDialog.Builder(context)
+                        .setTitle("Upload FIT Activity")
+                        .setMessage("Upload " + finalFileName + " to intervals.icu?")
+                        .setPositiveButton("Yes", (dialog, which) -> {
+                            UploaderManager.uploadActivity(context, fitPayload, finalFileName);
+                        })
+                        .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                        .setCancelable(false)
+                        .show();
+                });
             }
             
         } catch (Exception e) {
