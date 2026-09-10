@@ -44,7 +44,7 @@ public class PolarUIController {
         Button scanButton = activity.findViewById(R.id.polar_scan_id);
         DeviceScannerUI scannerUI = new DeviceScannerUI(activity, polarConnection, scanButton);
 
-        SwipeableButton toggleButton = activity.findViewById(R.id.button_toggle_graph);
+        Button toggleButton = activity.findViewById(R.id.button_polar_1);
         GraphSurfaceView graphView = activity.findViewById(R.id.polar_surface_id);
         if (graphView != null) {
             graphView.setFunctionView(new SyntheticECGView());
@@ -52,17 +52,8 @@ public class PolarUIController {
         
         if (toggleButton != null) {
             toggleButton.setText("SyntheticECG");
-            toggleButton.setSwipeListener(new SwipeableButton.SwipeListener() {
-                @Override
-                public void onSwipeLeft() {
-                    updateGraphState(1, graphView, toggleButton);
-                }
-
-                @Override
-                public void onSwipeRight() {
-                    updateGraphState(-1, graphView, toggleButton);
-                }
-            });
+            toggleButton.setEnabled(false);
+            toggleButton.setOnClickListener(v -> showGraphMenu(toggleButton, graphView));
         }
 
         spicy.tech.physiotracking.LapManager.getInstance().bindButton(activity, R.id.button_polar_3);
@@ -76,12 +67,8 @@ public class PolarUIController {
                 spicy.tech.aispeech.TextToSpeechManager.getInstance(activity.getApplicationContext()).speak("Polar device connected");
                 scannerUI.onDeviceConnected(deviceName);
                 activity.runOnUiThread(() -> {
-                    graphState = 1;
-                    if (toggleButton != null) toggleButton.setText("< HR >");
-                    if (graphView != null) {
-                        graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.hrBuffer.getAsFunctionView());
-                        graphView.resetGraph();
-                    }
+                    if (toggleButton != null) toggleButton.setEnabled(true);
+                    setGraphState(1, graphView, toggleButton);
                 });
             }
 
@@ -92,44 +79,56 @@ public class PolarUIController {
                 spicy.tech.aispeech.TextToSpeechManager.getInstance(activity.getApplicationContext()).speak("Polar device disconnected");
                 scannerUI.onDeviceDisconnected();
                 activity.runOnUiThread(() -> {
-                    graphState = 0;
-                    if (toggleButton != null) toggleButton.setText("< Math >");
-                    if (graphView != null) {
-                        graphView.setFunctionView(new SyntheticECGView());
-                    }
+                    if (toggleButton != null) toggleButton.setEnabled(false);
+                    setGraphState(0, graphView, toggleButton);
                 });
             }
         });
     }
 
-    private void updateGraphState(int direction, GraphSurfaceView graphView, SwipeableButton toggleButton) {
-        graphState += direction;
-        
-        if (isDeviceConnected) {
-            if (graphState > 6) graphState = 1;
-            if (graphState < 1) graphState = 6;
-        } else {
-            if (graphState > 6) graphState = 0;
-            if (graphState < 0) graphState = 6;
+    private void showGraphMenu(Button toggleButton, GraphSurfaceView graphView) {
+        android.widget.PopupMenu popup = new android.widget.PopupMenu(activity, toggleButton);
+        if (!isDeviceConnected) {
+            popup.getMenu().add(0, 0, 0, "SyntheticECG");
         }
+        popup.getMenu().add(0, 1, 1, "HR");
+        popup.getMenu().add(0, 2, 2, "ACC");
+        popup.getMenu().add(0, 3, 3, "ACC_X");
+        popup.getMenu().add(0, 4, 4, "ACC_Y");
+        popup.getMenu().add(0, 5, 5, "ACC_Z");
+        popup.getMenu().add(0, 6, 6, "ACC_XYZ");
+
+        popup.setOnMenuItemClickListener(item -> {
+            int state = item.getItemId();
+            setGraphState(state, graphView, toggleButton);
+            return true;
+        });
+        popup.show();
+    }
+
+    private void setGraphState(int state, GraphSurfaceView graphView, Button toggleButton) {
+        this.graphState = state;
         
         if (graphState == 0) {
-            if (toggleButton != null) toggleButton.setText("< Math >");
+            if (toggleButton != null) toggleButton.setText("SyntheticECG");
             if (graphView != null) graphView.setFunctionView(new SyntheticECGView());
         } else if (graphState == 1) {
-            if (toggleButton != null) toggleButton.setText("< HR >");
-            if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.hrBuffer.getAsFunctionView());
+            if (toggleButton != null) toggleButton.setText("HR");
+            if (graphView != null) {
+                graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.hrBuffer.getAsFunctionView());
+                graphView.resetGraph();
+            }
         } else if (graphState == 2) {
-            if (toggleButton != null) toggleButton.setText("< ACC >");
+            if (toggleButton != null) toggleButton.setText("ACC");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.accBuffer.getAsFunctionView());
         } else if (graphState == 3) {
-            if (toggleButton != null) toggleButton.setText("< ACC_X >");
+            if (toggleButton != null) toggleButton.setText("ACC_X");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.accXBuffer.getAsFunctionView());
         } else if (graphState == 4) {
-            if (toggleButton != null) toggleButton.setText("< ACC_Y >");
+            if (toggleButton != null) toggleButton.setText("ACC_Y");
             if (graphView != null) graphView.setFunctionView(polarConnection.getPolarManager().dataRouter.accYBuffer.getAsFunctionView());
         } else if (graphState == 5) {
-            if (toggleButton != null) toggleButton.setText("< ACC_Z >");
+            if (toggleButton != null) toggleButton.setText("ACC_Z");
             if (graphView != null) {
                 spicy.tech.plotter.FunctionView zCompositeView = new spicy.tech.plotter.FunctionView(polarConnection.getPolarManager().dataRouter.accZBuffer::getValueAtTime, -1.2f, 1.1f, android.graphics.Color.BLUE);
                 zCompositeView.addSignal(polarConnection.getPolarManager().dataRouter.accZFilteredBuffer::getValueAtTime, android.graphics.Color.RED);
@@ -140,7 +139,7 @@ public class PolarUIController {
                 graphView.setFunctionView(zCompositeView);
             }
         } else if (graphState == 6) {
-            if (toggleButton != null) toggleButton.setText("< ACC_XYZ >");
+            if (toggleButton != null) toggleButton.setText("ACC_XYZ");
             if (graphView != null) {
                 spicy.tech.plotter.FunctionView xyzView = new spicy.tech.plotter.FunctionView(null, -1.2f, 1.1f, android.graphics.Color.BLACK);
                 xyzView.addSignal(polarConnection.getPolarManager().dataRouter.accXBuffer::getValueAtTime, android.graphics.Color.RED);

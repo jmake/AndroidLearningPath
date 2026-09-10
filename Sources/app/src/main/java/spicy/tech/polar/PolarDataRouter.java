@@ -14,6 +14,9 @@ public class PolarDataRouter {
     private final FFTStreamProcessor accZProcessor;
 
     public PolarDataRouter() {
+        accBuffer.setAutoScale(true);
+        accBuffer.setAutoScaleLimits(0f, 3f);
+
         hrBuffer.setAutoScale(true);
         hrBuffer.setAutoScaleLimits(40f, 200f);
         hrBuffer.addHorizontalLine(110f, android.graphics.Color.LTGRAY, 4f);

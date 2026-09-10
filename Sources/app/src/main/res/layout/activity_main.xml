@@ -188,18 +188,17 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <spicy.tech.tools.SwipeableButton
-                android:id="@+id/button_toggle_graph"
-                style="?android:attr/buttonStyle"
+            <Button
+                android:enabled="false"
+                android:id="@+id/button_polar_2"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:gravity="center"
                 android:text="---" 
             />
 
             <Button
-                android:id="@+id/button_polar_2"
+                android:id="@+id/button_polar_1"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
