@@ -14,6 +14,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     private long lastTrackpointTimestampMillis;
     private int currentSport = 15;
     private boolean isMultiSport = false;
+    private int lapCount = 0;
     
     public void setMultiSport(boolean isMultiSport) {
         this.isMultiSport = isMultiSport;
@@ -35,6 +36,7 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     public void initialize(String sport, long startTimeMillis) {
         this.startTimestampMillis = startTimeMillis;
         this.lastLapTimestampMillis = startTimeMillis;
+        this.lapCount = 0;
         this.records = new ByteArrayOutputStream();
         
         defineFileId();
@@ -93,11 +95,12 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     
     private void defineSession() {
         byte[] def = new byte[] {
-            0x43, 0x00, 0x00, 0x12, 0x00, 0x06,
+            0x43, 0x00, 0x00, 0x12, 0x00, 0x07,
             (byte)253, 0x04, (byte)0x86,
             0x02, 0x04, (byte)0x86,
             0x07, 0x04, (byte)0x86,
             0x08, 0x04, (byte)0x86,
+            26, 0x02, (byte)0x84,
             0x05, 0x01, 0x00,
             0x06, 0x01, 0x00
         };
@@ -128,11 +131,12 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     }
     
     private void writeLap(long endTimestampMillis) {
+        lapCount++;
         ByteBuffer bb = ByteBuffer.allocate(19).order(ByteOrder.LITTLE_ENDIAN);
         bb.put((byte) 0x01);
         bb.putInt(getFitTimestamp(endTimestampMillis));
         bb.putInt(getFitTimestamp(lastLapTimestampMillis));
-        int elapsed = (int)((endTimestampMillis - lastLapTimestampMillis) / 1000);
+        int elapsed = Math.max(0, (int)((endTimestampMillis - lastLapTimestampMillis) / 1000));
         bb.putInt(elapsed * 1000);
         bb.putInt(elapsed * 1000);
         bb.put((byte) currentSport);
@@ -161,13 +165,14 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     }
 
     private void writeSession(long endTimestampMillis) {
-        ByteBuffer bb = ByteBuffer.allocate(19).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer bb = ByteBuffer.allocate(21).order(ByteOrder.LITTLE_ENDIAN);
         bb.put((byte) 0x03);
         bb.putInt(getFitTimestamp(endTimestampMillis));
         bb.putInt(getFitTimestamp(startTimestampMillis));
         int elapsed = (int)((endTimestampMillis - startTimestampMillis) / 1000);
         bb.putInt(elapsed * 1000);
         bb.putInt(elapsed * 1000);
+        bb.putShort((short) Math.max(1, lapCount));
         if (isMultiSport) {
             bb.put((byte) 20);
         } else {

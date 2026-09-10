@@ -210,6 +210,7 @@ public class PolarManager extends PolarManagerBase {
 
     private Long firstAccTimestampNs = null;
     private Long phoneTimeAtFirstAccMs = null;
+    private Long firstHrTimestampMs = null;
 
     @androidx.annotation.NonNull
     private double[] getAccelerometerDataSample(PolarAccelerometerData.PolarAccelerometerDataSample sample) {
@@ -228,13 +229,11 @@ public class PolarManager extends PolarManagerBase {
     @androidx.annotation.NonNull
     private double[] getHeartRateDataSample(PolarHrData.PolarHrSample sample) {
         long currentPhoneTimeMs = System.currentTimeMillis();
-        long relativeTimeMs = 0;
-
-        if (phoneTimeAtFirstAccMs != null) {
-            relativeTimeMs = currentPhoneTimeMs - phoneTimeAtFirstAccMs;
+        if (firstHrTimestampMs == null) {
+            firstHrTimestampMs = currentPhoneTimeMs;
         }
 
-        double relativeTimeSeconds = relativeTimeMs / 1000.0;
+        double relativeTimeSeconds = (currentPhoneTimeMs - firstHrTimestampMs) / 1000.0;
 
         return new double[] { relativeTimeSeconds, sample.getHr() };
     }

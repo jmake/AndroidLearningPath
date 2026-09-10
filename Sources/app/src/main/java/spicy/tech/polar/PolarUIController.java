@@ -65,10 +65,14 @@ public class PolarUIController {
             });
         }
 
+        spicy.tech.physiotracking.LapManager.getInstance().bindButton(activity, R.id.button_polar_3);
+        spicy.tech.physiotracking.LapManager.getInstance().setActiveLogger(polarConnection.getPolarManager().hrLogger);
+
         polarConnection.setConnectionListener(new ConnectionListener() {
             @Override
             public void onDeviceConnected(String deviceName) {
                 isDeviceConnected = true;
+                spicy.tech.physiotracking.LapManager.getInstance().setConnected(true);
                 spicy.tech.aispeech.TextToSpeechManager.getInstance(activity.getApplicationContext()).speak("Polar device connected");
                 scannerUI.onDeviceConnected(deviceName);
                 activity.runOnUiThread(() -> {
@@ -84,6 +88,7 @@ public class PolarUIController {
             @Override
             public void onDeviceDisconnected() {
                 isDeviceConnected = false;
+                spicy.tech.physiotracking.LapManager.getInstance().setConnected(false);
                 spicy.tech.aispeech.TextToSpeechManager.getInstance(activity.getApplicationContext()).speak("Polar device disconnected");
                 scannerUI.onDeviceDisconnected();
                 activity.runOnUiThread(() -> {

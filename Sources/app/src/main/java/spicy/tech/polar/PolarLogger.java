@@ -34,6 +34,15 @@ public class PolarLogger {
         }
     }
 
+    public synchronized void log(String text) {
+        if (writer != null && text != null) {
+            try {
+                writer.write(text + "\n");
+                writer.flush();
+            } catch (Exception e) {}
+        }
+    }
+
     public void writeArray(double[] data) {
         if (writer != null && data != null) {
             try {

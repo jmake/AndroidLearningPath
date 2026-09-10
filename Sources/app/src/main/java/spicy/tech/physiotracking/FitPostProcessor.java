@@ -32,15 +32,30 @@ public class FitPostProcessor {
             BufferedReader reader = new BufferedReader(new FileReader(txtFile));
             String line;
             int count = 0;
+            long lastTrackpointTimestampMs = -1;
             
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",");
                 if (parts.length >= 2) {
+                    if ("LAP".equalsIgnoreCase(parts[0].trim())) {
+                        try {
+                            if (startTime == -1) {
+                                startTime = absoluteStartTimeMs;
+                                formatter.initialize("Running", startTime);
+                                android.util.Log.i("FitPostProcessor", "Initialized FIT formatting at absolute MS: " + startTime);
+                            }
+                            long lapTimestampMs = (lastTrackpointTimestampMs != -1) ? lastTrackpointTimestampMs : startTime;
+                            formatter.newLap(lapTimestampMs);
+                            android.util.Log.i("FitPostProcessor", "Marked lap aligned to trackpoint MS: " + lapTimestampMs);
+                        } catch (Exception e) {}
+                        continue;
+                    }
                     try {
                         double relativeTimeSec = Double.parseDouble(parts[0].trim());
                         int hr = (int) Double.parseDouble(parts[1].trim());
                         
                         long timestampMs = absoluteStartTimeMs + (long)(relativeTimeSec * 1000.0);
+                        lastTrackpointTimestampMs = timestampMs;
                         
                         if (startTime == -1) {
                             startTime = timestampMs;

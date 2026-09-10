@@ -139,6 +139,7 @@ class DrawThread extends Thread {
         drawSignal(canvas, width, height, xMin, xMax);
         drawStartLine(canvas, width, height, xMin, xMax);
         drawCurrentMarker(canvas, width, height, xMax);
+        spicy.tech.physiotracking.LapManager.getInstance().drawLapMarkers(canvas, width, height, xMin, xMax);
         drawXLabels(canvas, width, height, xMin, xMax);
         drawElapsedTime(canvas, elapsedTime);
         drawZoomFactor(canvas, width, currentWindow, initialTimeWindow);
