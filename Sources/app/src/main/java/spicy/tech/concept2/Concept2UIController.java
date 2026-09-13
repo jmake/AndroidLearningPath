@@ -31,7 +31,7 @@ public class Concept2UIController {
         Button concept2ToggleButton = activity.findViewById(R.id.button_concept2_toggle_graph);
         if (concept2ToggleButton != null) {
             concept2ToggleButton.setOnClickListener(v -> {
-                concept2GraphState = (concept2GraphState + 1) % 5;
+                concept2GraphState = (concept2GraphState + 1) % 6;
                 GraphSurfaceView graphView = activity.findViewById(R.id.concept2_surface_id);
                 ForceCurveView forceCurveView = activity.findViewById(R.id.concept2_force_curve_id);
                 if (concept2GraphState == 0) {
@@ -63,6 +63,13 @@ public class Concept2UIController {
                     }
                     if (forceCurveView != null) forceCurveView.setVisibility(android.view.View.GONE);
                 } else if (concept2GraphState == 4) {
+                    concept2ToggleButton.setText("Force Stream >");
+                    if (graphView != null) {
+                        graphView.setVisibility(android.view.View.VISIBLE);
+                        graphView.setFunctionView(concept2Connection.getConcept2Manager().forceStreamBuffer.getAsFunctionView());
+                    }
+                    if (forceCurveView != null) forceCurveView.setVisibility(android.view.View.GONE);
+                } else if (concept2GraphState == 5) {
                     concept2ToggleButton.setText("Force Curve >");
                     if (graphView != null) graphView.setVisibility(android.view.View.GONE);
                     if (forceCurveView != null) forceCurveView.setVisibility(android.view.View.VISIBLE);

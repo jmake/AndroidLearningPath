@@ -15,6 +15,8 @@ public class Concept2Manager {
             1800, 0f, 2000f, android.graphics.Color.RED);
     public final spicy.tech.plotter.DataBuffer powerBuffer = new spicy.tech.plotter.DataBuffer("POWER", 5f,
             1800, 0f, 1000f, android.graphics.Color.rgb(255, 165, 0));
+    public final spicy.tech.plotter.DataBuffer forceStreamBuffer = new spicy.tech.plotter.DataBuffer("FORCE", 50f,
+            1800, 0f, 300f, android.graphics.Color.MAGENTA);
 
     public Concept2Manager() {
         timeBuffer.setAutoScale(true);
@@ -22,6 +24,8 @@ public class Concept2Manager {
         currentPaceBuffer.setAutoScale(true);
         strokeCaloriesBuffer.setAutoScale(true);
         powerBuffer.setAutoScale(true);
+        forceStreamBuffer.setAutoScale(true);
+        forceStreamBuffer.setAutoScaleLimits(0f, 300f);
     }
 
     public interface DrawListener {
@@ -40,6 +44,7 @@ public class Concept2Manager {
         currentPaceBuffer.clear();
         strokeCaloriesBuffer.clear();
         powerBuffer.clear();
+        forceStreamBuffer.clear();
         if (drawListener != null) {
             drawListener.requestDraw();
         }
@@ -72,6 +77,13 @@ public class Concept2Manager {
 
     public synchronized void addPowerData(double timeElapsed, double power) {
         powerBuffer.addData((float) timeElapsed, (float) power);
+        if (drawListener != null) {
+            drawListener.requestDraw();
+        }
+    }
+
+    public synchronized void addForceCurveStream(double timeElapsed, double driveTime, java.util.List<Integer> forcePoints) {
+        ForceCurveStreamProcessor.processAndBuffer(forceStreamBuffer, timeElapsed, driveTime, forcePoints);
         if (drawListener != null) {
             drawListener.requestDraw();
         }

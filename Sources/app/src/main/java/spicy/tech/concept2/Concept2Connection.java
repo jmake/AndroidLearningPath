@@ -73,6 +73,7 @@ public class Concept2Connection implements DeviceConnection {
     private final Characteristic0035 char0035 = new Characteristic0035();
     private final Characteristic0032 char0032 = new Characteristic0032();
     private final Characteristic0036 char0036 = new Characteristic0036();
+    private final Characteristic0031 char0031 = new Characteristic0031();
     private final Concept2Manager concept2Manager = new Concept2Manager();
     private TextView concept2TextView;
     private TextView timeTextView;
@@ -174,7 +175,6 @@ public class Concept2Connection implements DeviceConnection {
             }
 
             private void handleCharacteristic0031(byte[] value) {
-                Characteristic0031 char0031 = new Characteristic0031();
                 char0031.decode(value);
                 double timeElapsed = char0031.elapsedTime;
                 double distance = char0031.distance;
@@ -261,6 +261,7 @@ public class Concept2Connection implements DeviceConnection {
                         listener.onStrokeMetrics((int)char0035.strokeCount, char0035.driveTime, char0035.strokeRecoveryTime);
                         listener.onForceCurveData(char003D.forceCurveData);
                     }
+                    concept2Manager.addForceCurveStream(char0035.elapsedTime, char0035.driveTime, char003D.forceCurveData);
                 }
             }
         });
