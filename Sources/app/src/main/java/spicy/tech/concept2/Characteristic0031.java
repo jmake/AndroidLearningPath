@@ -21,12 +21,16 @@ package spicy.tech.concept2;
 public class Characteristic0031 extends Concept2Characteristic {
     public double elapsedTime = 0.0;
     public double distance = 0.0;
+    public int strokeState = 0;
 
     @Override
     public void decode(byte[] value) {
         if (value != null && value.length >= 6) {
             elapsedTime = ( (value[0] & 0xFF) + ((value[1] & 0xFF) << 8) + ((value[2] & 0xFF) << 16) ) * 0.01;
             distance = ( (value[3] & 0xFF) + ((value[4] & 0xFF) << 8) + ((value[5] & 0xFF) << 16) ) * 0.1;
+            if (value.length >= 10) {
+                strokeState = value[9] & 0xFF;
+            }
         }
     }
 }

@@ -183,6 +183,7 @@ public class Concept2Connection implements DeviceConnection {
                 double relativeTime = getRelativeTimeSeconds();
                 dataLogger.writeArray(new double[]{relativeTime, timeElapsed, distance});
                 concept2Manager.addRawData(currentMillis, timeElapsed, distance);
+                concept2Manager.addStrokeStateData(timeElapsed, char0031.strokeState);
 
                 if (context instanceof android.app.Activity) {
                     ((android.app.Activity) context).runOnUiThread(() -> {
@@ -228,6 +229,8 @@ public class Concept2Connection implements DeviceConnection {
                         char0032.ergMachineType
                 });
                 concept2Manager.addPaceData(char0032.elapsedTime, char0032.currentPace);
+                concept2Manager.addHeartRateData(char0032.elapsedTime, char0032.heartrate);
+                concept2Manager.addStrokeRateData(char0032.elapsedTime, char0032.strokeRate);
             }
 
             private void handleCharacteristic0036(byte[] value) {

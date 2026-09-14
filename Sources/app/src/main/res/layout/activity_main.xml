@@ -108,11 +108,12 @@
             android:orientation="horizontal">
 
             <Button
+                android:enabled="false"
                 android:id="@+id/button_concept2_toggle_graph"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="Distance >" 
+                android:text="---" 
             />
         </LinearLayout>
 
