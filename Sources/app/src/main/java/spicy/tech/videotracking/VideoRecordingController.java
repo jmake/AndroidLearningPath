@@ -81,7 +81,6 @@ public class VideoRecordingController {
         cameraHrTextView = activity.findViewById(R.id.camera_hr_text_id);
         cameraTimerTextView = activity.findViewById(R.id.camera_timer_text_id);
         cameraRecButton = activity.findViewById(R.id.button_camera_rec);
-        cameraStopButton = activity.findViewById(R.id.button_camera_stop);
         cameraCloseButton = activity.findViewById(R.id.button_camera_close);
 
         if (openCameraButton != null) {
@@ -90,16 +89,14 @@ public class VideoRecordingController {
         }
 
         if (cameraRecButton != null) {
-            cameraRecButton.setOnClickListener(v -> toggleRecPauseResume());
-        }
-
-        if (cameraStopButton != null) {
-            cameraStopButton.setOnClickListener(v -> stopRecording());
+            cameraRecButton.setOnClickListener(v -> toggleStartStopRecording());
         }
 
         if (cameraCloseButton != null) {
             cameraCloseButton.setOnClickListener(v -> closePreview());
         }
+
+        spicy.tech.physiotracking.LapManager.getInstance().bindButton(activity, R.id.button_camera_lap);
     }
 
     private void launchCameraWorkflow() {
@@ -112,8 +109,13 @@ public class VideoRecordingController {
             return;
         }
 
-        if (!isPreviewActive) {
-            openPreview();
+        if (previewContainer != null && previewContainer.getVisibility() == View.GONE) {
+            if (!isPreviewActive) {
+                openPreview();
+            } else {
+                previewContainer.setVisibility(View.VISIBLE);
+                updateOverlayUiState();
+            }
         } else {
             closePreview();
         }
@@ -149,31 +151,24 @@ public class VideoRecordingController {
     }
 
     public void closePreview() {
-        if (activeRecording != null) {
-            stopRecording();
+        if (previewContainer != null) {
+            previewContainer.setVisibility(View.GONE);
         }
-        if (cameraProvider != null) {
-            cameraProvider.unbindAll();
+        if (activeRecording == null) {
+            if (cameraProvider != null) {
+                cameraProvider.unbindAll();
+            }
+            isPreviewActive = false;
+            isPaused = false;
         }
-        isPreviewActive = false;
-        isPaused = false;
-        if (previewContainer != null) previewContainer.setVisibility(View.GONE);
         updateOverlayUiState();
     }
 
-    private void toggleRecPauseResume() {
+    private void toggleStartStopRecording() {
         if (activeRecording == null) {
             startRecording();
-        } else if (!isPaused) {
-            activeRecording.pause();
-            isPaused = true;
-            pauseStartMs = System.currentTimeMillis();
-            updateOverlayUiState();
         } else {
-            activeRecording.resume();
-            isPaused = false;
-            accumulatedPauseMs += (System.currentTimeMillis() - pauseStartMs);
-            updateOverlayUiState();
+            stopRecording();
         }
     }
 
@@ -250,15 +245,13 @@ public class VideoRecordingController {
         if (cameraRecButton == null) return;
 
         if (activeRecording == null) {
-            cameraRecButton.setText("REC");
+            cameraRecButton.setText("Record");
             cameraRecButton.setBackgroundTintList(null);
             if (cameraTimerTextView != null) cameraTimerTextView.setText("00:00");
-        } else if (!isPaused) {
-            cameraRecButton.setText("PAUSE");
-            cameraRecButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.RED));
+            if (openCameraButton != null) openCameraButton.setText("Camera");
         } else {
-            cameraRecButton.setText("RESUME");
-            cameraRecButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.YELLOW));
+            cameraRecButton.setText("STOP");
+            cameraRecButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.RED));
         }
     }
 
@@ -291,8 +284,12 @@ public class VideoRecordingController {
                     long remSec = sec % 60;
                     String timeStr = String.format(Locale.US, "%02d:%02d", min, remSec);
 
+                    String timerText = (isPaused ? "PAUSED " : "REC ") + timeStr;
                     if (cameraTimerTextView != null) {
-                        cameraTimerTextView.setText((isPaused ? "PAUSED " : "REC ") + timeStr);
+                        cameraTimerTextView.setText(timerText);
+                    }
+                    if (openCameraButton != null) {
+                        openCameraButton.setText(timerText);
                     }
                     handler.postDelayed(this, 1000);
                 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/camera_preview_container_id"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,71 +9,93 @@
     android:focusable="true"
     android:visibility="gone">
 
-    <FrameLayout
+    <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_margin="20dp"
         android:layout_gravity="center"
-        android:background="#FF000000">
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:cardPreventCornerOverlap="false"
+        app:cardBackgroundColor="#FF000000">
 
-        <androidx.camera.view.PreviewView
-            android:id="@+id/camera_preview_id"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
 
-        <TextView
-            android:id="@+id/camera_hr_text_id"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="12dp"
-            android:background="#80000000"
-            android:padding="6dp"
-            android:text="HR: -- BPM"
-            android:textColor="#FFFFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            <androidx.camera.view.PreviewView
+                android:id="@+id/camera_preview_id"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:background="#80000000"
-            android:orientation="horizontal"
-            android:padding="8dp">
+            <!-- Horizontal Centering Guide -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_gravity="center_vertical"
+                android:background="#60FFFFFF" />
+
+            <!-- Vertical Centering Guide -->
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="center_horizontal"
+                android:background="#60FFFFFF" />
 
             <TextView
-                android:id="@+id/camera_timer_text_id"
-                android:layout_width="0dp"
+                android:id="@+id/camera_hr_text_id"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="00:00"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="#80000000"
+                android:padding="6dp"
+                android:text="HR: -- BPM"
                 android:textColor="#FFFFFFFF"
-                android:textSize="14sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/button_camera_rec"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="REC" />
+                android:layout_gravity="bottom"
+                android:background="#80000000"
+                android:orientation="horizontal"
+                android:padding="8dp">
 
-            <Button
-                android:id="@+id/button_camera_stop"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="STOP" />
 
-            <Button
-                android:id="@+id/button_camera_close"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="CLOSE" />
+                <Button
+                    android:id="@+id/button_camera_rec"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Record" />
 
-        </LinearLayout>
+                <Button
+                    android:id="@+id/button_camera_lap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Lap" />
 
-    </FrameLayout>
+                <Button
+                    android:id="@+id/button_camera_close"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hide" />
+
+                <TextView
+                    android:id="@+id/camera_timer_text_id"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="00:00"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+
+            </LinearLayout>
+
+        </FrameLayout>
+    </androidx.cardview.widget.CardView>
 </FrameLayout>

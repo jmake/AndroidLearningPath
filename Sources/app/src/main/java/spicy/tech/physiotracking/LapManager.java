@@ -13,7 +13,7 @@ public class LapManager {
     private static LapManager instance;
     private final List<Long> lapTimestamps = new ArrayList<>();
     private PolarLogger activeLogger;
-    private Button lapButton;
+    private final List<Button> lapButtons = new ArrayList<>();
     private int lapCounter = 0;
     private boolean isConnected = false;
     private final Paint lapPaint;
@@ -37,8 +37,10 @@ public class LapManager {
         if (!connected) {
             reset();
         }
-        if (lapButton != null) {
-            lapButton.post(() -> lapButton.setEnabled(connected));
+        for (Button btn : lapButtons) {
+            if (btn != null) {
+                btn.post(() -> btn.setEnabled(connected));
+            }
         }
     }
 
@@ -49,20 +51,23 @@ public class LapManager {
     public synchronized void reset() {
         lapTimestamps.clear();
         lapCounter = 0;
-        if (lapButton != null) {
-            lapButton.post(() -> {
-                lapButton.setText("Mark Lap");
-                lapButton.setEnabled(isConnected);
-            });
+        for (Button btn : lapButtons) {
+            if (btn != null) {
+                btn.post(() -> {
+                    btn.setText("Mark Lap");
+                    btn.setEnabled(isConnected);
+                });
+            }
         }
     }
 
-    public void bindButton(Activity activity, int buttonResId) {
-        lapButton = activity.findViewById(buttonResId);
-        if (lapButton != null) {
-            lapButton.setText("Mark Lap");
-            lapButton.setEnabled(isConnected);
-            lapButton.setOnClickListener(v -> markLap());
+    public synchronized void bindButton(Activity activity, int buttonResId) {
+        Button btn = activity.findViewById(buttonResId);
+        if (btn != null && !lapButtons.contains(btn)) {
+            lapButtons.add(btn);
+            btn.setText(lapCounter > 0 ? "Lap " + lapCounter : "Mark Lap");
+            btn.setEnabled(isConnected);
+            btn.setOnClickListener(v -> markLap());
         }
     }
 
@@ -77,8 +82,10 @@ public class LapManager {
             activeLogger.log("LAP," + currentTimestamp);
         }
         
-        if (lapButton != null) {
-            lapButton.setText("Lap " + lapCounter);
+        for (Button btn : lapButtons) {
+            if (btn != null) {
+                btn.post(() -> btn.setText("Lap " + lapCounter));
+            }
         }
     }
 
