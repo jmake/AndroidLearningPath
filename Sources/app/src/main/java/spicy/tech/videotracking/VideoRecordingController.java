@@ -29,13 +29,22 @@ import com.google.common.util.concurrent.ListenableFuture;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import spicy.tech.R;
 import spicy.tech.polar.PolarUIController;
 
 public class VideoRecordingController {
-    private static final String TAG = "VideoRecordingController";
+
+    private static final String TAG = "VideoRecordingCtrl";
+    private static final ThreadLocal<SimpleDateFormat> SRT_DATE_FORMAT = ThreadLocal.withInitial(
+            () -> new SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+    );
+
     private final ComponentActivity activity;
     private PolarUIController polarUIController;
 
@@ -58,6 +67,7 @@ public class VideoRecordingController {
     private Runnable srtRunnable;
     private Runnable timerRunnable;
     private BufferedWriter srtWriter;
+    private ExecutorService srtExecutor;
     private File videoFile;
     private File srtFile;
     private long recordingStartMs = 0;
@@ -260,6 +270,7 @@ public class VideoRecordingController {
             if (srtFile != null) {
                 srtWriter = new BufferedWriter(new FileWriter(srtFile, false));
                 srtCounter = 1;
+                srtExecutor = Executors.newSingleThreadExecutor();
                 Log.d(TAG, "Opened co-located SRT file: " + srtFile.getAbsolutePath());
             }
         } catch (Exception e) {
@@ -331,21 +342,36 @@ public class VideoRecordingController {
                         }
                     }
 
+                    SimpleDateFormat sdf = SRT_DATE_FORMAT.get();
+                    String formattedTime = (sdf != null) ? sdf.format(new Date(currentMs)) : "";
+                    String srtLineText = String.format(Locale.US, "HR: %s | TS: %d (%s)", hrText, currentMs, formattedTime);
+
                     if (cameraHrTextView != null) {
-                        cameraHrTextView.setText("HR: " + hrText);
+                        cameraHrTextView.setText(srtLineText);
                     }
 
-                    try {
-                        srtWriter.write(String.valueOf(srtCounter++));
-                        srtWriter.newLine();
-                        srtWriter.write(startTimeStr + " --> " + endTimeStr);
-                        srtWriter.newLine();
-                        srtWriter.write("HR: " + hrText);
-                        srtWriter.newLine();
-                        srtWriter.newLine();
-                        srtWriter.flush();
-                    } catch (Exception e) {
-                        Log.e(TAG, "Failed to write SRT entry", e);
+                    final int currentCounter = srtCounter++;
+                    final String timeRangeStr = startTimeStr + " --> " + endTimeStr;
+                    final String lineToWrite = srtLineText;
+                    final BufferedWriter writerRef = srtWriter;
+
+                    if (srtExecutor != null && !srtExecutor.isShutdown()) {
+                        srtExecutor.submit(() -> {
+                            try {
+                                if (writerRef != null) {
+                                    writerRef.write(String.valueOf(currentCounter));
+                                    writerRef.newLine();
+                                    writerRef.write(timeRangeStr);
+                                    writerRef.newLine();
+                                    writerRef.write("<font size=\"1\">" + lineToWrite + "</font>");
+                                    writerRef.newLine();
+                                    writerRef.newLine();
+                                    writerRef.flush();
+                                }
+                            } catch (Exception e) {
+                                Log.e(TAG, "Failed to write SRT entry", e);
+                            }
+                        });
                     }
                 }
                 if (activeRecording != null) {
@@ -360,17 +386,25 @@ public class VideoRecordingController {
         if (handler != null && srtRunnable != null) {
             handler.removeCallbacks(srtRunnable);
         }
-        if (srtWriter != null) {
-            try {
-                srtWriter.flush();
-                srtWriter.close();
-                srtWriter = null;
-                if (srtFile != null) {
-                    android.media.MediaScannerConnection.scanFile(activity, new String[]{srtFile.getAbsolutePath()}, null, null);
+        if (srtExecutor != null && !srtExecutor.isShutdown()) {
+            final BufferedWriter writerRef = srtWriter;
+            final File fileRef = srtFile;
+            srtExecutor.submit(() -> {
+                try {
+                    if (writerRef != null) {
+                        writerRef.flush();
+                        writerRef.close();
+                    }
+                    if (fileRef != null) {
+                        android.media.MediaScannerConnection.scanFile(activity, new String[]{fileRef.getAbsolutePath()}, null, null);
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to close SRT writer", e);
                 }
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to close SRT file", e);
-            }
+            });
+            srtExecutor.shutdown();
+            srtExecutor = null;
+            srtWriter = null;
         }
     }
 
