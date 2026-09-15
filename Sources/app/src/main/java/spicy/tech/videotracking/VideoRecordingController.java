@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,8 +15,11 @@ import androidx.activity.ComponentActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
+import androidx.camera.video.FallbackStrategy;
 import androidx.camera.video.FileOutputOptions;
 import androidx.camera.video.PendingRecording;
+import androidx.camera.video.Quality;
+import androidx.camera.video.QualitySelector;
 import androidx.camera.video.Recorder;
 import androidx.camera.video.Recording;
 import androidx.camera.video.VideoCapture;
@@ -48,6 +52,7 @@ public class VideoRecordingController {
     private final ComponentActivity activity;
     private PolarUIController polarUIController;
 
+    private Quality selectedQuality = Quality.FHD;
     private VideoCapture<Recorder> videoCapture;
     private Recording activeRecording;
     private Button openCameraButton;
@@ -55,6 +60,7 @@ public class VideoRecordingController {
     private PreviewView previewView;
     private TextView cameraHrTextView;
     private TextView cameraTimerTextView;
+    private TextView cameraQualityTextView;
     private Button cameraRecButton;
     private Button cameraStopButton;
     private Button cameraCloseButton;
@@ -90,12 +96,22 @@ public class VideoRecordingController {
 
         cameraHrTextView = activity.findViewById(R.id.camera_hr_text_id);
         cameraTimerTextView = activity.findViewById(R.id.camera_timer_text_id);
+        cameraQualityTextView = activity.findViewById(R.id.camera_quality_text_id);
         cameraRecButton = activity.findViewById(R.id.button_camera_rec);
         cameraCloseButton = activity.findViewById(R.id.button_camera_close);
 
         if (openCameraButton != null) {
             openCameraButton.setText("Camera");
             openCameraButton.setOnClickListener(v -> launchCameraWorkflow());
+        }
+
+        if (cameraTimerTextView != null) {
+            cameraTimerTextView.setOnClickListener(v -> showQualityMenu(v));
+        }
+
+        if (cameraQualityTextView != null) {
+            cameraQualityTextView.setText("FHD");
+            cameraQualityTextView.setOnClickListener(v -> showQualityMenu(v));
         }
 
         if (cameraRecButton != null) {
@@ -109,12 +125,43 @@ public class VideoRecordingController {
         spicy.tech.physiotracking.LapManager.getInstance().bindButton(activity, R.id.button_camera_lap);
     }
 
+    private void showQualityMenu(View anchor) {
+        if (activeRecording != null) {
+            Toast.makeText(activity, "Cannot change quality during active recording", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        PopupMenu popup = new PopupMenu(activity, anchor);
+        popup.getMenu().add(0, 1, 0, "SD (480p)");
+        popup.getMenu().add(0, 2, 1, "HD (720p)");
+        popup.getMenu().add(0, 3, 2, "FHD (1080p)");
+        popup.getMenu().add(0, 4, 3, "Highest");
+
+        popup.setOnMenuItemClickListener(item -> {
+            String label = "FHD";
+            switch (item.getItemId()) {
+                case 1: selectedQuality = Quality.SD; label = "SD"; break;
+                case 2: selectedQuality = Quality.HD; label = "HD"; break;
+                case 3: selectedQuality = Quality.FHD; label = "FHD"; break;
+                case 4: selectedQuality = Quality.HIGHEST; label = "Highest"; break;
+            }
+            if (cameraQualityTextView != null) {
+                cameraQualityTextView.setText(label);
+            }
+            Toast.makeText(activity, "Video Quality: " + item.getTitle(), Toast.LENGTH_SHORT).show();
+            if (cameraProvider != null) {
+                cameraProvider.unbindAll();
+                isPreviewActive = false;
+                openPreview();
+            }
+            return true;
+        });
+        popup.show();
+    }
+
     private void launchCameraWorkflow() {
-        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(activity, new String[]{
-                    Manifest.permission.CAMERA,
-                    Manifest.permission.RECORD_AUDIO
+                    Manifest.permission.CAMERA
             }, 300);
             return;
         }
@@ -143,7 +190,13 @@ public class VideoRecordingController {
                     preview.setSurfaceProvider(previewView.getSurfaceProvider());
                 }
 
-                Recorder recorder = new Recorder.Builder().build();
+                QualitySelector qualitySelector = QualitySelector.from(
+                        selectedQuality,
+                        FallbackStrategy.lowerQualityOrHigherThan(selectedQuality)
+                );
+                Recorder recorder = new Recorder.Builder()
+                        .setQualitySelector(qualitySelector)
+                        .build();
                 videoCapture = new VideoCapture.Builder<>(recorder).build();
 
                 cameraProvider.unbindAll();
@@ -201,9 +254,6 @@ public class VideoRecordingController {
             FileOutputOptions fileOutputOptions = new FileOutputOptions.Builder(videoFile).build();
 
             PendingRecording pendingRecording = videoCapture.getOutput().prepareRecording(activity, fileOutputOptions);
-            if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                pendingRecording.withAudioEnabled();
-            }
 
             initSrtFile();
 
