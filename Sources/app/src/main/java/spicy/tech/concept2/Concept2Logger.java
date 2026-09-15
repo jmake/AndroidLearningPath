@@ -14,6 +14,10 @@ public class Concept2Logger
     private String filePath;
     private Context context;
 
+    public String getFilePath() {
+        return filePath;
+    }
+
     public void open(Context context, String filename) {
         this.context = context;
         try {

@@ -57,12 +57,16 @@ public class Concept2UIController {
             @Override
             public void onDeviceDisconnected() {
                 concept2ScannerUI.onDeviceDisconnected();
+                String dataFilePath = concept2Connection.getDataLoggerFilePath();
                 activity.runOnUiThread(() -> {
                     if (concept2ToggleButton != null) {
                         concept2ToggleButton.setEnabled(false);
                         concept2ToggleButton.setText("---");
                     }
                 });
+                if (dataFilePath != null) {
+                    spicy.tech.physiotracking.FitPostProcessor.processAndUploadConcept2(activity, dataFilePath);
+                }
             }
 
             @Override

@@ -47,8 +47,22 @@
                 android:text="Polar" 
             />
 
+            <Button
+                android:id="@+id/button_speech_id"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_margin="2dp"
+                android:maxLines="1"
+                android:text="Speech" 
+            />
 
         </LinearLayout>
+        <androidx.camera.view.PreviewView
+            android:id="@+id/camera_preview_id"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:visibility="invisible" />
     </LinearLayout>
 
 
@@ -190,12 +204,12 @@
             android:orientation="horizontal">
 
             <Button
-                android:enabled="false"
+                android:enabled="true"
                 android:id="@+id/button_polar_2"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="---" 
+                android:text="REC Video" 
             />
 
             <Button

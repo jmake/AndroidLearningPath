@@ -85,14 +85,16 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
     
     private void defineRecord() {
         byte[] def = new byte[] {
-            0x42, 0x00, 0x00, 0x14, 0x00, 0x03,
+            0x42, 0x00, 0x00, 0x14, 0x00, 0x05,
             (byte)253, 0x04, (byte)0x86,
             0x03, 0x01, 0x02,
+            0x05, 0x04, (byte)0x86,
+            0x06, 0x02, (byte)0x84,
             0x07, 0x02, (byte)0x84
         };
         try { records.write(def); } catch (Exception e){}
     }
-    
+
     private void defineSession() {
         byte[] def = new byte[] {
             0x43, 0x00, 0x00, 0x12, 0x00, 0x07,
@@ -149,16 +151,29 @@ public class FitTelemetryFormatter implements TelemetryFormatterBinary {
         lastTrackpointTimestampMillis = timestampMillis;
         int hr = 0;
         int power = 0;
+        long distanceScaled = 0;
+        int speedScaled = 0;
+
         if (data != null) {
-            if (data.length > 0 && data[0] instanceof Integer) hr = (Integer) data[0];
-            if (data.length > 1 && data[1] instanceof Integer) power = (Integer) data[1];
+            if (data.length > 0 && data[0] instanceof Number) hr = ((Number) data[0]).intValue();
+            if (data.length > 1 && data[1] instanceof Number) power = ((Number) data[1]).intValue();
+            if (data.length > 2 && data[2] instanceof Number) {
+                double distMeters = ((Number) data[2]).doubleValue();
+                distanceScaled = (long) (distMeters * 100.0);
+            }
+            if (data.length > 3 && data[3] instanceof Number) {
+                double speedMs = ((Number) data[3]).doubleValue();
+                speedScaled = (int) (speedMs * 1000.0);
+            }
         }
         
-        ByteBuffer bb = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer bb = ByteBuffer.allocate(14).order(ByteOrder.LITTLE_ENDIAN);
         bb.put((byte) 0x02);
         bb.putInt(getFitTimestamp(timestampMillis));
-        bb.put((byte) hr);
-        bb.putShort((short) power);
+        bb.put((byte) Math.min(254, Math.max(0, hr)));
+        bb.putInt((int) distanceScaled);
+        bb.putShort((short) Math.min(65535, Math.max(0, speedScaled)));
+        bb.putShort((short) Math.min(65535, Math.max(0, power)));
         try { records.write(bb.array()); } catch (Exception e){}
         
         return new byte[0];

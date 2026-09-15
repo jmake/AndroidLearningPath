@@ -10,11 +10,14 @@ import androidx.annotation.NonNull;
 
 import com.polar.sdk.api.errors.PolarInvalidArgument;
 
+import androidx.activity.ComponentActivity;
+
 import spicy.tech.polar.PolarUIController;
 import spicy.tech.concept2.Concept2UIController;
 import spicy.tech.tools.FileLogger;
+import spicy.tech.videotracking.VideoRecordingController;
 
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
     private static final String TAG = "MainActivity";
 
     private TextView textViewFooter = null;
@@ -24,8 +27,7 @@ public class MainActivity extends Activity {
     private Concept2UIController concept2UIController;
     private spicy.tech.aispeech.AISpeechUIController aiSpeechUIController;
     private spicy.tech.physiotracking.PhysioTrackingUIController physioTrackingUIController;
-
-
+    private VideoRecordingController videoRecordingController;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,8 +35,6 @@ public class MainActivity extends Activity {
         LayoutOnCreate();
         ResetButtonOnCreate();
         LayoutSetText("onCreate");
-        // fileLoggerController = new spicy.tech.tools.FileLoggerController(this);
-        // fileLoggerController.onCreate();
         
         polarUIController = new PolarUIController(this);
         polarUIController.onCreate();
@@ -47,6 +47,10 @@ public class MainActivity extends Activity {
         
         physioTrackingUIController = new spicy.tech.physiotracking.PhysioTrackingUIController(this);
         physioTrackingUIController.onCreate();
+
+        videoRecordingController = new VideoRecordingController(this);
+        videoRecordingController.setPolarUIController(polarUIController);
+        videoRecordingController.onCreate();
     }
 
     @Override
@@ -100,13 +104,12 @@ public class MainActivity extends Activity {
     }
 
     private void ResetButtonOnCreate() {
-        android.widget.Button resetButton = findViewById(R.id.button_polar_2);
         spicy.tech.plotter.GraphSurfaceView graphView = findViewById(R.id.polar_surface_id);
-        resetButton.setOnClickListener(v -> graphView.resetGraph());
-
-        android.view.ViewGroup root = (android.view.ViewGroup) graphView.getParent();
-        spicy.tech.plotter.FullScreenManager fullScreenManager = new spicy.tech.plotter.FullScreenManager(this, root, graphView);
-        graphView.setOnDoubleTapListener(fullScreenManager::toggleFullScreen);
+        if (graphView != null) {
+            android.view.ViewGroup root = (android.view.ViewGroup) graphView.getParent();
+            spicy.tech.plotter.FullScreenManager fullScreenManager = new spicy.tech.plotter.FullScreenManager(this, root, graphView);
+            graphView.setOnDoubleTapListener(fullScreenManager::toggleFullScreen);
+        }
     }
 
     private void LayoutSetText(String msg) {

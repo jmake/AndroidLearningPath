@@ -25,9 +25,9 @@ public class AISpeechUIController {
     private Runnable timerRunnable;
 
     public void onCreate() {
-        Button speechButton = activity.findViewById(R.id.button_polar_2);
+        Button speechButton = activity.findViewById(R.id.button_speech_id);
         if (speechButton != null) {
-            speechButton.setText("Start Record");
+            speechButton.setText("Speech");
             originalButtonTint = speechButton.getBackgroundTintList();
             
             speechButton.setOnTouchListener((v, event) -> {

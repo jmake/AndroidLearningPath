@@ -83,6 +83,10 @@ public class Concept2Connection implements DeviceConnection {
         return concept2Manager;
     }
 
+    public String getDataLoggerFilePath() {
+        return dataLogger.getFilePath();
+    }
+
     public void onCreate(TextView loggerView, TextView timeView, TextView distanceView) {
         this.concept2TextView = loggerView;
         this.timeTextView = timeView;
