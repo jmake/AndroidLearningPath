@@ -39,7 +39,7 @@
         - apply 'File > Sync Project width Gradle Files' 
     -->
     <application
-        android:label="spicy_machine_v4"
+        android:label="spicy_machine_v5"
         android:allowBackup="true"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
