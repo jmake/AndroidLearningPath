@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/group_polar_id"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="35"
+    android:orientation="vertical">
+
+    <spicy.tech.plotter.GraphSurfaceView
+        android:id="@+id/polar_surface_id" 
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="9"
+        android:background="#5d00ffff" 
+    />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/polar_hr_id"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textSize="8sp" 
+            android:text="HR Data"
+        />
+
+        <View
+            android:id="@+id/polar_acc_color_id"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="8dp"
+            android:background="#808080" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/polar_acc_id"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="8sp" 
+                android:text="ACC Data" 
+            />
+
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,194 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
 
     <LinearLayout
-        android:id="@+id/group_header_id"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="15"
+        android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/header_id"
-            android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:text="SpicyFit"
-            android:gravity="center"
-            android:background="#FF00FF00" 
-        />
-
         <LinearLayout
-            android:id="@+id/group_devices"
+            android:id="@+id/group_header_id"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/concept2_scan_id"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
-                android:maxLines="1"
-                android:text="Concept2" 
-            />
-
-            <Button
-                android:id="@+id/polar_scan_id"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
-                android:maxLines="1"
-                android:text="Polar" 
-            />
-
-            <Button
-                android:id="@+id/button_speech_id"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
-                android:maxLines="1"
-                android:text="Speech" 
-            />
-
-        </LinearLayout>
-        <androidx.camera.view.PreviewView
-            android:id="@+id/camera_preview_id"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:visibility="invisible" />
-    </LinearLayout>
-
-
-    <LinearLayout
-        android:id="@+id/group_concept2_id"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="35"
-        android:orientation="vertical">
-
-        <spicy.tech.plotter.GraphSurfaceView
-            android:id="@+id/concept2_surface_id" 
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="9"
-            android:background="#5d00ff00" 
-        />
-
-        <spicy.tech.plotter.ForceCurveView
-            android:id="@+id/concept2_force_curve_id"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="9"
-            android:background="#5dff0000"
-            android:visibility="gone"
-        />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="2"
-            android:orientation="horizontal">
+            android:layout_weight="15"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/concept2_time_id"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:id="@+id/header_id"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:text="SpicyFit"
                 android:gravity="center"
-                android:text="Time Data"
+                android:background="#FF00FF00" 
             />
-
-            <TextView
-                android:id="@+id/concept2_distance_id"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Distance Data"
-            />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/plotter_concept2_controller_id"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <Button
-                android:enabled="false"
-                android:id="@+id/button_concept2_toggle_graph"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="---" 
-            />
-        </LinearLayout>
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/group_polar_id"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="35"
-        android:orientation="vertical">
-
-        <spicy.tech.plotter.GraphSurfaceView
-            android:id="@+id/polar_surface_id" 
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="9"
-            android:background="#5d00ffff" 
-        />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/polar_hr_id"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:textSize="8sp" 
-                android:text="HR Data"
-            />
-
-            <View
-                android:id="@+id/polar_acc_color_id"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="8dp"
-                android:background="#808080" />
 
             <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:id="@+id/group_devices"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
                 android:layout_weight="1"
-                android:gravity="center"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/polar_acc_id"
-                    android:layout_width="wrap_content"
+                <Button
+                    android:id="@+id/concept2_scan_id"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
                     android:layout_height="wrap_content"
-                    android:textSize="8sp" 
-                    android:text="ACC Data" 
+                    android:layout_margin="2dp"
+                    android:maxLines="1"
+                    android:text="Concept2" 
+                />
+
+                <Button
+                    android:id="@+id/polar_scan_id"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="2dp"
+                    android:maxLines="1"
+                    android:text="Polar" 
+                />
+
+                <Button
+                    android:id="@+id/button_speech_id"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="2dp"
+                    android:maxLines="1"
+                    android:text="Speech" 
                 />
 
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+
+
+    <include layout="@layout/section_concept2" />
+
+    <include layout="@layout/section_polar" />
 
     <LinearLayout
         android:id="@+id/group_footer_id"
@@ -209,7 +88,7 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="REC Video" 
+                android:text="Camera" 
             />
 
             <Button
@@ -262,6 +141,7 @@
                 android:background="#FF00AA00" />
         </LinearLayout>
     </LinearLayout>
+    </LinearLayout>
 
-
-</LinearLayout>
+    <include layout="@layout/camera_preview_overlay" />
+</FrameLayout>

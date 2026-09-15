@@ -1,21 +1,20 @@
 package spicy.tech.videotracking;
 
 import android.Manifest;
-import android.content.ContentValues;
-import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.MediaStore;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
-import androidx.camera.video.MediaStoreOutputOptions;
+import androidx.camera.video.FileOutputOptions;
 import androidx.camera.video.PendingRecording;
 import androidx.camera.video.Recorder;
 import androidx.camera.video.Recording;
@@ -42,14 +41,28 @@ public class VideoRecordingController {
 
     private VideoCapture<Recorder> videoCapture;
     private Recording activeRecording;
-    private Button recordButton;
+    private Button openCameraButton;
+    private View previewContainer;
     private PreviewView previewView;
+    private TextView cameraHrTextView;
+    private TextView cameraTimerTextView;
+    private Button cameraRecButton;
+    private Button cameraStopButton;
+    private Button cameraCloseButton;
+    private ProcessCameraProvider cameraProvider;
+
+    private boolean isPreviewActive = false;
+    private boolean isPaused = false;
 
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable srtRunnable;
+    private Runnable timerRunnable;
     private BufferedWriter srtWriter;
+    private File videoFile;
     private File srtFile;
     private long recordingStartMs = 0;
+    private long accumulatedPauseMs = 0;
+    private long pauseStartMs = 0;
     private int srtCounter = 1;
 
     public VideoRecordingController(ComponentActivity activity) {
@@ -61,36 +74,57 @@ public class VideoRecordingController {
     }
 
     public void onCreate() {
-        recordButton = activity.findViewById(R.id.button_polar_2);
+        openCameraButton = activity.findViewById(R.id.button_polar_2);
+        previewContainer = activity.findViewById(R.id.camera_preview_container_id);
         previewView = activity.findViewById(R.id.camera_preview_id);
 
-        if (recordButton != null) {
-            recordButton.setText("REC Video");
-            recordButton.setOnClickListener(v -> toggleRecording());
+        cameraHrTextView = activity.findViewById(R.id.camera_hr_text_id);
+        cameraTimerTextView = activity.findViewById(R.id.camera_timer_text_id);
+        cameraRecButton = activity.findViewById(R.id.button_camera_rec);
+        cameraStopButton = activity.findViewById(R.id.button_camera_stop);
+        cameraCloseButton = activity.findViewById(R.id.button_camera_close);
+
+        if (openCameraButton != null) {
+            openCameraButton.setText("Camera");
+            openCameraButton.setOnClickListener(v -> launchCameraWorkflow());
+        }
+
+        if (cameraRecButton != null) {
+            cameraRecButton.setOnClickListener(v -> toggleRecPauseResume());
+        }
+
+        if (cameraStopButton != null) {
+            cameraStopButton.setOnClickListener(v -> stopRecording());
+        }
+
+        if (cameraCloseButton != null) {
+            cameraCloseButton.setOnClickListener(v -> closePreview());
         }
     }
 
-    private void toggleRecording() {
-        if (activeRecording != null) {
-            stopRecording();
+    private void launchCameraWorkflow() {
+        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(activity, new String[]{
+                    Manifest.permission.CAMERA,
+                    Manifest.permission.RECORD_AUDIO
+            }, 300);
+            return;
+        }
+
+        if (!isPreviewActive) {
+            openPreview();
         } else {
-            if (ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(activity, new String[]{
-                        Manifest.permission.CAMERA,
-                        Manifest.permission.RECORD_AUDIO
-                }, 300);
-            } else {
-                startRecording();
-            }
+            closePreview();
         }
     }
 
-    public void startRecording() {
+    public void openPreview() {
+        if (isPreviewActive) return;
         ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(activity);
         cameraProviderFuture.addListener(() -> {
             try {
-                ProcessCameraProvider cameraProvider = cameraProviderFuture.get();
+                cameraProvider = cameraProviderFuture.get();
 
                 Preview preview = new Preview.Builder().build();
                 if (previewView != null) {
@@ -103,53 +137,100 @@ public class VideoRecordingController {
                 cameraProvider.unbindAll();
                 cameraProvider.bindToLifecycle(activity, CameraSelector.DEFAULT_BACK_CAMERA, preview, videoCapture);
 
-                long ts = System.currentTimeMillis();
-                String videoName = "SessionVideo_" + ts;
-
-                ContentValues contentValues = new ContentValues();
-                contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, videoName);
-                contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
-                contentValues.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/SpicyFit");
-
-                MediaStoreOutputOptions options = new MediaStoreOutputOptions.Builder(
-                        activity.getContentResolver(),
-                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
-                        .setContentValues(contentValues)
-                        .build();
-
-                PendingRecording pendingRecording = videoCapture.getOutput().prepareRecording(activity, options);
-                if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                    pendingRecording.withAudioEnabled();
-                }
-
-                initSrtFile(ts);
-
-                activeRecording = pendingRecording.start(ContextCompat.getMainExecutor(activity), event -> {
-                    if (event instanceof VideoRecordEvent.Start) {
-                        recordingStartMs = System.currentTimeMillis();
-                        if (recordButton != null) {
-                            recordButton.setText("STOP REC");
-                            recordButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.RED));
-                        }
-                        startSrtWriterLoop();
-                        Toast.makeText(activity, "Recording Started", Toast.LENGTH_SHORT).show();
-                    } else if (event instanceof VideoRecordEvent.Finalize) {
-                        VideoRecordEvent.Finalize finalizeEvent = (VideoRecordEvent.Finalize) event;
-                        stopSrtWriterLoop();
-                        if (!finalizeEvent.hasError()) {
-                            Toast.makeText(activity, "Video & HR subtitle saved", Toast.LENGTH_SHORT).show();
-                        } else {
-                            Log.e(TAG, "Video recording error: " + finalizeEvent.getError());
-                        }
-                        resetUiState();
-                    }
-                });
+                isPreviewActive = true;
+                if (previewContainer != null) previewContainer.setVisibility(View.VISIBLE);
+                updateOverlayUiState();
 
             } catch (Exception e) {
-                Log.e(TAG, "Failed to start camera recording", e);
-                Toast.makeText(activity, "Camera error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                Log.e(TAG, "Failed to open camera preview", e);
+                Toast.makeText(activity, "Camera Preview Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         }, ContextCompat.getMainExecutor(activity));
+    }
+
+    public void closePreview() {
+        if (activeRecording != null) {
+            stopRecording();
+        }
+        if (cameraProvider != null) {
+            cameraProvider.unbindAll();
+        }
+        isPreviewActive = false;
+        isPaused = false;
+        if (previewContainer != null) previewContainer.setVisibility(View.GONE);
+        updateOverlayUiState();
+    }
+
+    private void toggleRecPauseResume() {
+        if (activeRecording == null) {
+            startRecording();
+        } else if (!isPaused) {
+            activeRecording.pause();
+            isPaused = true;
+            pauseStartMs = System.currentTimeMillis();
+            updateOverlayUiState();
+        } else {
+            activeRecording.resume();
+            isPaused = false;
+            accumulatedPauseMs += (System.currentTimeMillis() - pauseStartMs);
+            updateOverlayUiState();
+        }
+    }
+
+    public void startRecording() {
+        if (!isPreviewActive) {
+            openPreview();
+        }
+        if (videoCapture == null) return;
+
+        try {
+            long ts = System.currentTimeMillis();
+            File rootDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS);
+            String dateFolder = new java.text.SimpleDateFormat("yyyyMMMdd-HHmm", Locale.US).format(new java.util.Date(ts));
+            File dir = new File(rootDir, dateFolder);
+            if (!dir.exists()) dir.mkdirs();
+
+            videoFile = new File(dir, "SessionVideo_" + ts + ".mp4");
+            srtFile = new File(dir, "SessionVideo_" + ts + ".srt");
+
+            FileOutputOptions fileOutputOptions = new FileOutputOptions.Builder(videoFile).build();
+
+            PendingRecording pendingRecording = videoCapture.getOutput().prepareRecording(activity, fileOutputOptions);
+            if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                pendingRecording.withAudioEnabled();
+            }
+
+            initSrtFile();
+
+            activeRecording = pendingRecording.start(ContextCompat.getMainExecutor(activity), event -> {
+                if (event instanceof VideoRecordEvent.Start) {
+                    recordingStartMs = System.currentTimeMillis();
+                    accumulatedPauseMs = 0;
+                    isPaused = false;
+                    startSrtWriterLoop();
+                    startTimerLoop();
+                    updateOverlayUiState();
+                    Toast.makeText(activity, "Recording Started", Toast.LENGTH_SHORT).show();
+                } else if (event instanceof VideoRecordEvent.Finalize) {
+                    VideoRecordEvent.Finalize finalizeEvent = (VideoRecordEvent.Finalize) event;
+                    stopSrtWriterLoop();
+                    stopTimerLoop();
+                    if (!finalizeEvent.hasError()) {
+                        Toast.makeText(activity, "Video & Subtitles saved to " + dateFolder, Toast.LENGTH_LONG).show();
+                        if (videoFile != null) {
+                            android.media.MediaScannerConnection.scanFile(activity, new String[]{videoFile.getAbsolutePath()}, null, null);
+                        }
+                    } else {
+                        Log.e(TAG, "Video recording finalize error: " + finalizeEvent.getError());
+                    }
+                    resetRecordingState();
+                }
+            });
+
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to start recording", e);
+            Toast.makeText(activity, "Start Recording Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     public void stopRecording() {
@@ -159,27 +240,70 @@ public class VideoRecordingController {
         }
     }
 
-    private void resetUiState() {
+    private void resetRecordingState() {
         activeRecording = null;
-        if (recordButton != null) {
-            recordButton.setText("REC Video");
-            recordButton.setBackgroundTintList(null);
+        isPaused = false;
+        updateOverlayUiState();
+    }
+
+    private void updateOverlayUiState() {
+        if (cameraRecButton == null) return;
+
+        if (activeRecording == null) {
+            cameraRecButton.setText("REC");
+            cameraRecButton.setBackgroundTintList(null);
+            if (cameraTimerTextView != null) cameraTimerTextView.setText("00:00");
+        } else if (!isPaused) {
+            cameraRecButton.setText("PAUSE");
+            cameraRecButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.RED));
+        } else {
+            cameraRecButton.setText("RESUME");
+            cameraRecButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.YELLOW));
         }
     }
 
-    private void initSrtFile(long ts) {
+    private void initSrtFile() {
         try {
-            File rootDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS);
-            String dateFolder = new java.text.SimpleDateFormat("yyyyMMMdd-HHmm", Locale.US).format(new java.util.Date());
-            File dir = new File(rootDir, dateFolder);
-            if (!dir.exists()) dir.mkdirs();
-
-            srtFile = new File(dir, "SessionVideo_" + ts + ".srt");
-            srtWriter = new BufferedWriter(new FileWriter(srtFile, false));
-            srtCounter = 1;
-            Log.d(TAG, "Opened SRT file: " + srtFile.getAbsolutePath());
+            if (srtFile != null) {
+                srtWriter = new BufferedWriter(new FileWriter(srtFile, false));
+                srtCounter = 1;
+                Log.d(TAG, "Opened co-located SRT file: " + srtFile.getAbsolutePath());
+            }
         } catch (Exception e) {
             Log.e(TAG, "Failed to init SRT file", e);
+        }
+    }
+
+    private void startTimerLoop() {
+        timerRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (activeRecording != null) {
+                    long currentMs = System.currentTimeMillis();
+                    long durationMs;
+                    if (isPaused) {
+                        durationMs = (pauseStartMs - recordingStartMs) - accumulatedPauseMs;
+                    } else {
+                        durationMs = (currentMs - recordingStartMs) - accumulatedPauseMs;
+                    }
+                    long sec = Math.max(0, durationMs / 1000);
+                    long min = sec / 60;
+                    long remSec = sec % 60;
+                    String timeStr = String.format(Locale.US, "%02d:%02d", min, remSec);
+
+                    if (cameraTimerTextView != null) {
+                        cameraTimerTextView.setText((isPaused ? "PAUSED " : "REC ") + timeStr);
+                    }
+                    handler.postDelayed(this, 1000);
+                }
+            }
+        };
+        handler.post(timerRunnable);
+    }
+
+    private void stopTimerLoop() {
+        if (handler != null && timerRunnable != null) {
+            handler.removeCallbacks(timerRunnable);
         }
     }
 
@@ -187,9 +311,10 @@ public class VideoRecordingController {
         srtRunnable = new Runnable() {
             @Override
             public void run() {
-                if (activeRecording != null && srtWriter != null) {
-                    long elapsedMs = System.currentTimeMillis() - recordingStartMs;
-                    long startSec = elapsedMs / 1000;
+                if (activeRecording != null && srtWriter != null && !isPaused) {
+                    long currentMs = System.currentTimeMillis();
+                    long durationMs = (currentMs - recordingStartMs) - accumulatedPauseMs;
+                    long startSec = durationMs / 1000;
                     long endSec = startSec + 1;
 
                     String startTimeStr = formatSrtTime(startSec * 1000);
@@ -209,6 +334,10 @@ public class VideoRecordingController {
                         }
                     }
 
+                    if (cameraHrTextView != null) {
+                        cameraHrTextView.setText("HR: " + hrText);
+                    }
+
                     try {
                         srtWriter.write(String.valueOf(srtCounter++));
                         srtWriter.newLine();
@@ -221,7 +350,8 @@ public class VideoRecordingController {
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to write SRT entry", e);
                     }
-
+                }
+                if (activeRecording != null) {
                     handler.postDelayed(this, 1000);
                 }
             }

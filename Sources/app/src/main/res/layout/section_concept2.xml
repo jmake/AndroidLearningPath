@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/group_concept2_id"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="35"
+    android:orientation="vertical">
+
+    <spicy.tech.plotter.GraphSurfaceView
+        android:id="@+id/concept2_surface_id" 
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="9"
+        android:background="#5d00ff00" 
+    />
+
+    <spicy.tech.plotter.ForceCurveView
+        android:id="@+id/concept2_force_curve_id"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="9"
+        android:background="#5dff0000"
+        android:visibility="gone"
+    />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="2"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/concept2_time_id"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Time Data"
+        />
+
+        <TextView
+            android:id="@+id/concept2_distance_id"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Distance Data"
+        />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/plotter_concept2_controller_id"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:enabled="false"
+            android:id="@+id/button_concept2_toggle_graph"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="---" 
+        />
+    </LinearLayout>
+
+</LinearLayout>
