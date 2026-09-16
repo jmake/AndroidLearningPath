@@ -73,7 +73,11 @@ public class VideoRecordingController {
             public void onResults(PoseLandmarkerHelper.ResultBundle resultBundle) {
                 activity.runOnUiThread(() -> {
                     if (poseOverlayView != null) {
-                        poseOverlayView.setResults(resultBundle.results, resultBundle.inputImageWidth, resultBundle.inputImageHeight);
+                        if (cameraEngine.isRecording()) {
+                            poseOverlayView.clear();
+                        } else {
+                            poseOverlayView.setResults(resultBundle.results, resultBundle.inputImageWidth, resultBundle.inputImageHeight);
+                        }
                     }
                 });
                 if (cameraEngine.isRecording() && !isPaused) {
@@ -169,6 +173,11 @@ public class VideoRecordingController {
             cameraEngine.startRecording(videoFile, dateFolder, new CameraXEngine.CameraEventListener() {
                 @Override
                 public void onRecordingStarted() {
+                    activity.runOnUiThread(() -> {
+                        if (poseOverlayView != null) {
+                            poseOverlayView.clear();
+                        }
+                    });
                     uiManager.startTimerLoop(() -> cameraEngine.isRecording(), () -> isPaused, () -> recordingStartMs, () -> accumulatedPauseMs, () -> pauseStartMs);
                     hrPoller.startPolling(polarUIController, uiManager, telemetryLogger, () -> cameraEngine.isRecording(), () -> isPaused, () -> recordingStartMs, () -> accumulatedPauseMs);
                     uiManager.updateUiState(true);

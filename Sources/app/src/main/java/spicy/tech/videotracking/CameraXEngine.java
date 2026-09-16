@@ -102,7 +102,7 @@ public class CameraXEngine {
                         .build();
 
                 imageAnalysis.setAnalyzer(Executors.newSingleThreadExecutor(), imageProxy -> {
-                    if (poseLandmarkerHelper != null) {
+                    if (poseLandmarkerHelper != null && !isRecording()) {
                         poseLandmarkerHelper.detectLiveStreamFrame(imageProxy, isFrontCamera);
                     } else {
                         imageProxy.close();
