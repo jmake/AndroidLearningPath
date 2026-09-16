@@ -28,6 +28,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
+            <spicy.tech.videotracking.PoseOverlayView
+                android:id="@+id/pose_overlay_view_id"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
             <!-- Horizontal Centering Guide -->
             <View
                 android:layout_width="match_parent"

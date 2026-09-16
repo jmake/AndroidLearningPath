@@ -34,6 +34,15 @@ android {
         coreLibraryDesugaringEnabled true // No interface method toList()Ljava/util/List;
     }
 
+    androidResources {
+        noCompress 'task'
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
 }
 
 dependencies {
@@ -56,6 +65,8 @@ dependencies {
     implementation "androidx.camera:camera-lifecycle:${camerax_version}"
     implementation "androidx.camera:camera-video:${camerax_version}"
     implementation "androidx.camera:camera-view:${camerax_version}"
+
+    implementation 'com.google.mediapipe:tasks-vision:1.0.0'
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5' // No interface method toList()Ljava/util/List;
 }

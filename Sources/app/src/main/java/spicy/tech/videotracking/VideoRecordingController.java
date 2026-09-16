@@ -13,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.camera.core.CameraSelector;
+import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.video.FallbackStrategy;
@@ -29,12 +30,14 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.common.util.concurrent.ListenableFuture;
+import com.google.mediapipe.tasks.components.containers.NormalizedLandmark;
 
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -54,6 +57,9 @@ public class VideoRecordingController {
 
     private Quality selectedQuality = Quality.FHD;
     private VideoCapture<Recorder> videoCapture;
+    private ImageAnalysis imageAnalysis;
+    private PoseOverlayView poseOverlayView;
+    private PoseLandmarkerHelper poseLandmarkerHelper;
     private Recording activeRecording;
     private Button openCameraButton;
     private View previewContainer;
@@ -81,6 +87,10 @@ public class VideoRecordingController {
     private long pauseStartMs = 0;
     private int srtCounter = 1;
 
+    private BufferedWriter poseSrtWriter;
+    private File poseSrtFile;
+    private int poseSrtCounter = 1;
+
     public VideoRecordingController(ComponentActivity activity) {
         this.activity = activity;
     }
@@ -93,6 +103,7 @@ public class VideoRecordingController {
         openCameraButton = activity.findViewById(R.id.button_polar_2);
         previewContainer = activity.findViewById(R.id.camera_preview_container_id);
         previewView = activity.findViewById(R.id.camera_preview_id);
+        poseOverlayView = activity.findViewById(R.id.pose_overlay_view_id);
 
         cameraHrTextView = activity.findViewById(R.id.camera_hr_text_id);
         cameraTimerTextView = activity.findViewById(R.id.camera_timer_text_id);
@@ -123,6 +134,23 @@ public class VideoRecordingController {
         }
 
         spicy.tech.physiotracking.LapManager.getInstance().bindButton(activity, R.id.button_camera_lap);
+
+        poseLandmarkerHelper = new PoseLandmarkerHelper(activity, new PoseLandmarkerHelper.LandmarkerListener() {
+            @Override
+            public void onError(String error) {
+                Log.e(TAG, "MediaPipe Error: " + error);
+            }
+
+            @Override
+            public void onResults(PoseLandmarkerHelper.ResultBundle resultBundle) {
+                activity.runOnUiThread(() -> {
+                    if (poseOverlayView != null) {
+                        poseOverlayView.setResults(resultBundle.results, resultBundle.inputImageWidth, resultBundle.inputImageHeight);
+                    }
+                });
+                formatAndWritePoseSrtEntry(resultBundle);
+            }
+        });
     }
 
     private void showQualityMenu(View anchor) {
@@ -199,8 +227,21 @@ public class VideoRecordingController {
                         .build();
                 videoCapture = new VideoCapture.Builder<>(recorder).build();
 
+                imageAnalysis = new ImageAnalysis.Builder()
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                        .build();
+
+                imageAnalysis.setAnalyzer(Executors.newSingleThreadExecutor(), imageProxy -> {
+                    if (poseLandmarkerHelper != null) {
+                        poseLandmarkerHelper.detectLiveStreamFrame(imageProxy, false);
+                    } else {
+                        imageProxy.close();
+                    }
+                });
+
                 cameraProvider.unbindAll();
-                cameraProvider.bindToLifecycle(activity, CameraSelector.DEFAULT_BACK_CAMERA, preview, videoCapture);
+                cameraProvider.bindToLifecycle(activity, CameraSelector.DEFAULT_BACK_CAMERA, preview, videoCapture, imageAnalysis);
 
                 isPreviewActive = true;
                 if (previewContainer != null) previewContainer.setVisibility(View.VISIBLE);
@@ -249,7 +290,8 @@ public class VideoRecordingController {
             if (!dir.exists()) dir.mkdirs();
 
             videoFile = new File(dir, "SessionVideo_" + ts + ".mp4");
-            srtFile = new File(dir, "SessionVideo_" + ts + ".srt");
+            srtFile = new File(dir, "SessionVideo_" + ts + "_HR.srt");
+            poseSrtFile = new File(dir, "SessionVideo_" + ts + "_POSE.srt");
 
             FileOutputOptions fileOutputOptions = new FileOutputOptions.Builder(videoFile).build();
 
@@ -317,14 +359,65 @@ public class VideoRecordingController {
 
     private void initSrtFile() {
         try {
+            srtExecutor = Executors.newSingleThreadExecutor();
             if (srtFile != null) {
                 srtWriter = new BufferedWriter(new FileWriter(srtFile, false));
                 srtCounter = 1;
-                srtExecutor = Executors.newSingleThreadExecutor();
-                Log.d(TAG, "Opened co-located SRT file: " + srtFile.getAbsolutePath());
+            }
+            if (poseSrtFile != null) {
+                poseSrtWriter = new BufferedWriter(new FileWriter(poseSrtFile, false));
+                poseSrtCounter = 1;
             }
         } catch (Exception e) {
-            Log.e(TAG, "Failed to init SRT file", e);
+            Log.e(TAG, "Failed to init SRT files", e);
+        }
+    }
+
+    private void formatAndWritePoseSrtEntry(PoseLandmarkerHelper.ResultBundle bundle) {
+        if (activeRecording == null || poseSrtWriter == null || isPaused || bundle == null || bundle.results == null) return;
+        List<List<NormalizedLandmark>> allLandmarks = bundle.results.landmarks();
+        if (allLandmarks == null || allLandmarks.isEmpty()) return;
+
+        List<NormalizedLandmark> landmarks = allLandmarks.get(0);
+        if (landmarks == null || landmarks.size() < 33) return;
+
+        long currentMs = System.currentTimeMillis();
+        long durationMs = (currentMs - recordingStartMs) - accumulatedPauseMs;
+        long startSec = durationMs / 1000;
+        long endSec = startSec + 1;
+
+        String startTimeStr = formatSrtTime(startSec * 1000);
+        String endTimeStr = formatSrtTime(endSec * 1000);
+
+        NormalizedLandmark lHip = landmarks.get(23);
+        NormalizedLandmark rHip = landmarks.get(24);
+        NormalizedLandmark lKnee = landmarks.get(25);
+        NormalizedLandmark rKnee = landmarks.get(26);
+
+        String poseStr = String.format(Locale.US, "POSE: L_HIP(%.2f,%.2f) R_HIP(%.2f,%.2f) L_KNEE(%.2f,%.2f) R_KNEE(%.2f,%.2f) | TS: %d",
+                lHip.x(), lHip.y(), rHip.x(), rHip.y(), lKnee.x(), lKnee.y(), rKnee.x(), rKnee.y(), currentMs);
+
+        final int counter = poseSrtCounter++;
+        final String timeRange = startTimeStr + " --> " + endTimeStr;
+        final BufferedWriter writer = poseSrtWriter;
+
+        if (srtExecutor != null && !srtExecutor.isShutdown()) {
+            srtExecutor.submit(() -> {
+                try {
+                    if (writer != null) {
+                        writer.write(String.valueOf(counter));
+                        writer.newLine();
+                        writer.write(timeRange);
+                        writer.newLine();
+                        writer.write("<font size=\"1\">" + poseStr + "</font>");
+                        writer.newLine();
+                        writer.newLine();
+                        writer.flush();
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to write Pose SRT entry", e);
+                }
+            });
         }
     }
 
@@ -438,23 +531,33 @@ public class VideoRecordingController {
         }
         if (srtExecutor != null && !srtExecutor.isShutdown()) {
             final BufferedWriter writerRef = srtWriter;
+            final BufferedWriter poseWriterRef = poseSrtWriter;
             final File fileRef = srtFile;
+            final File poseFileRef = poseSrtFile;
             srtExecutor.submit(() -> {
                 try {
                     if (writerRef != null) {
                         writerRef.flush();
                         writerRef.close();
                     }
+                    if (poseWriterRef != null) {
+                        poseWriterRef.flush();
+                        poseWriterRef.close();
+                    }
                     if (fileRef != null) {
                         android.media.MediaScannerConnection.scanFile(activity, new String[]{fileRef.getAbsolutePath()}, null, null);
                     }
+                    if (poseFileRef != null) {
+                        android.media.MediaScannerConnection.scanFile(activity, new String[]{poseFileRef.getAbsolutePath()}, null, null);
+                    }
                 } catch (Exception e) {
-                    Log.e(TAG, "Failed to close SRT writer", e);
+                    Log.e(TAG, "Failed to close SRT writers", e);
                 }
             });
             srtExecutor.shutdown();
             srtExecutor = null;
             srtWriter = null;
+            poseSrtWriter = null;
         }
     }
 
@@ -465,5 +568,16 @@ public class VideoRecordingController {
         long minutes = (seconds % 3600) / 60;
         long secs = seconds % 60;
         return String.format(Locale.US, "%02d:%02d:%02d,%03d", hours, minutes, secs, millis);
+    }
+
+    public void onDestroy() {
+        stopSrtWriterLoop();
+        if (poseLandmarkerHelper != null) {
+            poseLandmarkerHelper.close();
+            poseLandmarkerHelper = null;
+        }
+        if (cameraProvider != null) {
+            cameraProvider.unbindAll();
+        }
     }
 }

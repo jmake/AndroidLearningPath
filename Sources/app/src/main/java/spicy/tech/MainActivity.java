@@ -95,6 +95,10 @@ public class MainActivity extends ComponentActivity {
                 throw new RuntimeException(e);
             }
         }
+
+        if (videoRecordingController != null) {
+            videoRecordingController.onDestroy();
+        }
     }
 
     // Layout
