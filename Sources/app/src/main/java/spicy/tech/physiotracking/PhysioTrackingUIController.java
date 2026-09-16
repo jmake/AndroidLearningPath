@@ -11,14 +11,6 @@ public class PhysioTrackingUIController {
     }
 
     public void onCreate() {
-        new AlertDialog.Builder(activity)
-            .setTitle("Test Upload")
-            .setMessage("Upload file?")
-            .setPositiveButton("Yes", (dialog, which) -> {
-                RowingTestFit.execute(activity);
-            })
-            .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-            .setCancelable(false)
-            .show();
+        // Startup dialog disabled
     }
 }

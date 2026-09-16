@@ -162,7 +162,7 @@ public class VideoRecordingController {
             if (!dir.exists()) dir.mkdirs();
 
             File videoFile = new File(dir, "SessionVideo_" + ts + ".mp4");
-            File srtFile = new File(dir, "SessionVideo_" + ts + "_HR.srt");
+            File srtFile = new File(dir, "SessionVideo_" + ts + ".srt");
             File poseSrtFile = new File(dir, "SessionVideo_" + ts + "_POSE.srt");
 
             telemetryLogger.startSession(srtFile, poseSrtFile);
@@ -206,13 +206,42 @@ public class VideoRecordingController {
                     uiManager.stopTimerLoop();
                     isPaused = false;
                     uiManager.updateUiState(false);
+
+                    if (videoFile != null && videoFile.exists()) {
+                        OfflineVideoPoseProcessor processor = new OfflineVideoPoseProcessor(activity);
+                        showTopToast("Rendering skeleton video in background...", Toast.LENGTH_SHORT);
+                        processor.processVideoFileAsync(videoFile, new OfflineVideoPoseProcessor.ProcessProgressListener() {
+                            @Override
+                            public void onProgress(int percent) {
+                                if (percent % 25 == 0 && percent > 0) {
+                                    showTopToast("Skeleton Video Progress: " + percent + "%", Toast.LENGTH_SHORT);
+                                }
+                            }
+
+                            @Override
+                            public void onError(String error) {
+                                showTopToast("Skeleton Encoding Error: " + error, Toast.LENGTH_LONG);
+                            }
+
+                            @Override
+                            public void onCompleted(File skeletonVideoFile) {
+                                showTopToast("Skeleton Video Saved: " + skeletonVideoFile.getName(), Toast.LENGTH_LONG);
+                            }
+                        });
+                    }
                 }
             });
 
         } catch (Exception e) {
             Log.e(TAG, "Failed to start recording", e);
-            Toast.makeText(activity, "Start Recording Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            showTopToast("Start Recording Error: " + e.getMessage(), Toast.LENGTH_SHORT);
         }
+    }
+
+    private void showTopToast(String msg, int duration) {
+        Toast toast = Toast.makeText(activity, msg, duration);
+        toast.setGravity(android.view.Gravity.TOP, 0, 150);
+        toast.show();
     }
 
     public void onDestroy() {
