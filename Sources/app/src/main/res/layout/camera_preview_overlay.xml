@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/camera_preview_container_id"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/camera_preview_container_id"
     android:background="#A0000000"
     android:clickable="true"
     android:focusable="true"
