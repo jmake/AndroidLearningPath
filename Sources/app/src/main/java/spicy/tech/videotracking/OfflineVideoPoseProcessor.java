@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
+import android.media.MediaExtractor;
 import android.media.MediaFormat;
 import android.media.MediaMetadataRetriever;
 import android.media.MediaMuxer;
@@ -153,13 +154,28 @@ public class OfflineVideoPoseProcessor {
                 MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
                 int trackIndex = -1;
                 boolean muxerStarted = false;
-
                 long frameIndex = 0;
-                long stepMs = 33; // ~30 fps
-                long currentMs = 0;
 
-                while (currentMs <= durationMs) {
-                    Bitmap frameBitmap = retriever.getFrameAtTime(currentMs * 1000, MediaMetadataRetriever.OPTION_CLOSEST);
+                MediaExtractor extractor = new MediaExtractor();
+                extractor.setDataSource(videoFile.getAbsolutePath());
+                int videoTrackIndex = -1;
+                for (int i = 0; i < extractor.getTrackCount(); i++) {
+                    MediaFormat f = extractor.getTrackFormat(i);
+                    String mimeStr = f.getString(MediaFormat.KEY_MIME);
+                    if (mimeStr != null && mimeStr.startsWith("video/")) {
+                        videoTrackIndex = i;
+                        break;
+                    }
+                }
+                if (videoTrackIndex >= 0) {
+                    extractor.selectTrack(videoTrackIndex);
+                }
+
+                while (extractor.getSampleTime() >= 0) {
+                    long sampleTimeUs = extractor.getSampleTime();
+                    long sampleTimeMs = sampleTimeUs / 1000;
+
+                    Bitmap frameBitmap = retriever.getFrameAtTime(sampleTimeUs, MediaMetadataRetriever.OPTION_CLOSEST);
                     if (frameBitmap != null) {
                         if (frameBitmap.getConfig() != Bitmap.Config.ARGB_8888) {
                             Bitmap argbBitmap = frameBitmap.copy(Bitmap.Config.ARGB_8888, true);
@@ -168,7 +184,7 @@ public class OfflineVideoPoseProcessor {
                         }
 
                         MPImage mpImage = new BitmapImageBuilder(frameBitmap).build();
-                        PoseLandmarkerResult result = poseLandmarker.detectForVideo(mpImage, currentMs);
+                        PoseLandmarkerResult result = poseLandmarker.detectForVideo(mpImage, sampleTimeMs);
 
                         Canvas canvas = inputSurface.lockCanvas(null);
                         if (canvas != null) {
@@ -195,7 +211,7 @@ public class OfflineVideoPoseProcessor {
                             }
 
                             // Burn HR Subtitle Text
-                            String srtText = getSrtTextForTimestamp(srtEntries, currentMs);
+                            String srtText = getSrtTextForTimestamp(srtEntries, sampleTimeMs);
                             if (srtText != null && !srtText.isEmpty()) {
                                 float bannerHeight = h * 0.06f;
                                 canvas.drawRect(0, 0, w, bannerHeight, bannerPaint);
@@ -206,18 +222,21 @@ public class OfflineVideoPoseProcessor {
                             inputSurface.unlockCanvasAndPost(canvas);
                         }
 
-                        // Calculate PTS locked to 30 FPS in microseconds
                         long ptsUs = (frameIndex * 1_000_000L) / 30L;
                         frameIndex++;
 
                         trackIndex = drainEncoder(encoder, muxer, bufferInfo, trackIndex, muxerStarted, false, ptsUs);
                         if (trackIndex >= 0) muxerStarted = true;
+
+                        frameBitmap.recycle();
                     }
 
-                    int progress = (int) ((currentMs * 100) / durationMs);
+                    int progress = (int) ((sampleTimeMs * 100) / durationMs);
                     notifyProgress(listener, Math.min(100, progress));
-                    currentMs += stepMs;
+
+                    extractor.advance();
                 }
+                try { extractor.release(); } catch (Exception ignored) {}
 
                 encoder.signalEndOfInputStream();
                 drainEncoder(encoder, muxer, bufferInfo, trackIndex, muxerStarted, true, (frameIndex * 1_000_000L) / 30L);
