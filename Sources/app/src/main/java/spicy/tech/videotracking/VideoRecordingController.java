@@ -208,25 +208,35 @@ public class VideoRecordingController {
                     uiManager.updateUiState(false);
 
                     if (videoFile != null && videoFile.exists()) {
-                        OfflineVideoPoseProcessor processor = new OfflineVideoPoseProcessor(activity);
-                        showTopToast("Rendering skeleton video in background...", Toast.LENGTH_SHORT);
-                        processor.processVideoFileAsync(videoFile, new OfflineVideoPoseProcessor.ProcessProgressListener() {
-                            @Override
-                            public void onProgress(int percent) {
-                                if (percent % 25 == 0 && percent > 0) {
-                                    showTopToast("Skeleton Video Progress: " + percent + "%", Toast.LENGTH_SHORT);
-                                }
-                            }
+                        activity.runOnUiThread(() -> {
+                            new androidx.appcompat.app.AlertDialog.Builder(activity)
+                                .setTitle("Render Skeleton Video")
+                                .setMessage("Do you want to process and generate the skeleton video?")
+                                .setPositiveButton("Yes", (dialog, which) -> {
+                                    OfflineVideoPoseProcessor processor = new OfflineVideoPoseProcessor(activity);
+                                    showTopToast("Rendering skeleton video in background...", Toast.LENGTH_SHORT);
+                                    processor.processVideoFileAsync(videoFile, new OfflineVideoPoseProcessor.ProcessProgressListener() {
+                                        @Override
+                                        public void onProgress(int percent) {
+                                            if (percent % 25 == 0 && percent > 0) {
+                                                showTopToast("Skeleton Video Progress: " + percent + "%", Toast.LENGTH_SHORT);
+                                            }
+                                        }
 
-                            @Override
-                            public void onError(String error) {
-                                showTopToast("Skeleton Encoding Error: " + error, Toast.LENGTH_LONG);
-                            }
+                                        @Override
+                                        public void onError(String error) {
+                                            showTopToast("Skeleton Encoding Error: " + error, Toast.LENGTH_LONG);
+                                        }
 
-                            @Override
-                            public void onCompleted(File skeletonVideoFile) {
-                                showTopToast("Skeleton Video Saved: " + skeletonVideoFile.getName(), Toast.LENGTH_LONG);
-                            }
+                                        @Override
+                                        public void onCompleted(File skeletonVideoFile) {
+                                            showTopToast("Skeleton Video Saved: " + skeletonVideoFile.getName(), Toast.LENGTH_LONG);
+                                        }
+                                    });
+                                })
+                                .setNegativeButton("No", (dialog, which) -> dialog.dismiss())
+                                .setCancelable(false)
+                                .show();
                         });
                     }
                 }
