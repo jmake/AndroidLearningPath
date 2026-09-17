@@ -209,7 +209,7 @@ public class VideoRecordingController {
 
                     if (videoFile != null && videoFile.exists()) {
                         activity.runOnUiThread(() -> {
-                            new androidx.appcompat.app.AlertDialog.Builder(activity)
+                            new android.app.AlertDialog.Builder(activity)
                                 .setTitle("Render Skeleton Video")
                                 .setMessage("Do you want to process and generate the skeleton video?")
                                 .setPositiveButton("Yes", (dialog, which) -> {

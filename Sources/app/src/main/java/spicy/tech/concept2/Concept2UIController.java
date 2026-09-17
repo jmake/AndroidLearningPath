@@ -56,16 +56,26 @@ public class Concept2UIController {
 
             @Override
             public void onDeviceDisconnected() {
-                concept2ScannerUI.onDeviceDisconnected();
                 String dataFilePath = concept2Connection.getDataLoggerFilePath();
                 activity.runOnUiThread(() -> {
                     if (concept2ToggleButton != null) {
                         concept2ToggleButton.setEnabled(false);
                         concept2ToggleButton.setText("---");
                     }
+                    Button scanButton = activity.findViewById(R.id.concept2_scan_id);
+                    if (scanButton != null) {
+                        scanButton.setEnabled(false);
+                        scanButton.setBackgroundColor(android.graphics.Color.GRAY);
+                        scanButton.setText("Processing...");
+                    }
                 });
+
                 if (dataFilePath != null) {
-                    spicy.tech.physiotracking.FitPostProcessor.processAndUploadConcept2(activity, dataFilePath);
+                    spicy.tech.physiotracking.FitPostProcessor.processAndUploadConcept2(activity, dataFilePath, () -> {
+                        concept2ScannerUI.onDeviceDisconnected();
+                    });
+                } else {
+                    concept2ScannerUI.onDeviceDisconnected();
                 }
             }
 

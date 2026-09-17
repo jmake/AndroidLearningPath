@@ -108,31 +108,43 @@ public class FitPostProcessor {
         }
     }
 
-    public static void processAndUploadConcept2(Context context, String dataFilePath) {
-        try {
-            if (dataFilePath == null) return;
-            File dataFile = new File(dataFilePath);
-            if (!dataFile.exists()) return;
+    public static void processAndUploadConcept2(Context context, String dataFilePath, Runnable onComplete) {
+        new Thread(() -> {
+            boolean dialogShown = false;
+            try {
+                if (dataFilePath != null) {
+                    File dataFile = new File(dataFilePath);
+                    if (dataFile.exists()) {
+                        File outFile = TelemetryInterpolator.interpolateAndGenerateFit(context, dataFile);
+                        if (outFile != null && outFile.exists()) {
+                            final String finalFileName = outFile.getName();
+                            final byte[] fitPayload = java.nio.file.Files.readAllBytes(outFile.toPath());
+                            dialogShown = true;
 
-            File outFile = TelemetryInterpolator.interpolateAndGenerateFit(context, dataFile);
-            if (outFile != null && outFile.exists()) {
-                final String finalFileName = outFile.getName();
-                final byte[] fitPayload = java.nio.file.Files.readAllBytes(outFile.toPath());
-
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                    new android.app.AlertDialog.Builder(context)
-                        .setTitle("Upload Concept2 FIT Activity")
-                        .setMessage("Upload " + finalFileName + " to intervals.icu?")
-                        .setPositiveButton("Yes", (dialog, which) -> {
-                            UploaderManager.uploadActivity(context, fitPayload, finalFileName);
-                        })
-                        .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-                        .setCancelable(false)
-                        .show();
-                });
+                            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                                new android.app.AlertDialog.Builder(context)
+                                    .setTitle("Upload Concept2 FIT Activity")
+                                    .setMessage("Upload " + finalFileName + " to intervals.icu?")
+                                    .setPositiveButton("Yes", (dialog, which) -> {
+                                        UploaderManager.uploadActivity(context, fitPayload, finalFileName);
+                                        if (onComplete != null) onComplete.run();
+                                    })
+                                    .setNegativeButton("Cancel", (dialog, which) -> {
+                                        dialog.dismiss();
+                                        if (onComplete != null) onComplete.run();
+                                    })
+                                    .setCancelable(false)
+                                    .show();
+                            });
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                android.util.Log.e("FitPostProcessor", "Failed processAndUploadConcept2", e);
             }
-        } catch (Exception e) {
-            android.util.Log.e("FitPostProcessor", "Failed processAndUploadConcept2", e);
-        }
+            if (!dialogShown && onComplete != null) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(onComplete);
+            }
+        }).start();
     }
 }
