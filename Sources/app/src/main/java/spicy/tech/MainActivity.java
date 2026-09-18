@@ -106,6 +106,12 @@ public class MainActivity extends ComponentActivity {
     private void LayoutOnCreate() {
         setContentView(R.layout.activity_main);
         textViewFooter = null;
+        TextView headerView = findViewById(R.id.header_id);
+        if (headerView != null) {
+            spicy.tech.settings.AppSettingsManager settingsManager = new spicy.tech.settings.AppSettingsManager(this);
+            headerView.setText(settingsManager.getAppHeaderTitle());
+            headerView.setOnClickListener(v -> spicy.tech.settings.AppSettingsDialogHelper.showSettingsDialog(this, settingsManager));
+        }
     }
 
     private void ResetButtonOnCreate() {
