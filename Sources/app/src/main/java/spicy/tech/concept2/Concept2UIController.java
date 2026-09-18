@@ -15,10 +15,15 @@ public class Concept2UIController {
     private final Activity activity;
     private final Concept2Connection concept2Connection;
     private int concept2GraphState = 0;
+    private spicy.tech.polar.PolarUIController polarUIController;
 
     public Concept2UIController(Activity activity) {
         this.activity = activity;
         this.concept2Connection = new Concept2Connection(activity);
+    }
+
+    public void setPolarUIController(spicy.tech.polar.PolarUIController polarUIController) {
+        this.polarUIController = polarUIController;
     }
 
     public void onCreate() {
@@ -57,6 +62,11 @@ public class Concept2UIController {
             @Override
             public void onDeviceDisconnected() {
                 String dataFilePath = concept2Connection.getDataLoggerFilePath();
+                String polarHrFilePath = null;
+                if (polarUIController != null && polarUIController.getConnection() != null && polarUIController.getConnection().getPolarManager() != null) {
+                    polarHrFilePath = polarUIController.getConnection().getPolarManager().getHrLoggerFilePath();
+                }
+
                 activity.runOnUiThread(() -> {
                     if (concept2ToggleButton != null) {
                         concept2ToggleButton.setEnabled(false);
@@ -71,7 +81,7 @@ public class Concept2UIController {
                 });
 
                 if (dataFilePath != null) {
-                    spicy.tech.physiotracking.FitPostProcessor.processAndUploadConcept2(activity, dataFilePath, () -> {
+                    spicy.tech.physiotracking.FitPostProcessor.processAndUploadConcept2(activity, dataFilePath, polarHrFilePath, () -> {
                         concept2ScannerUI.onDeviceDisconnected();
                     });
                 } else {

@@ -109,13 +109,18 @@ public class FitPostProcessor {
     }
 
     public static void processAndUploadConcept2(Context context, String dataFilePath, Runnable onComplete) {
+        processAndUploadConcept2(context, dataFilePath, null, onComplete);
+    }
+
+    public static void processAndUploadConcept2(Context context, String dataFilePath, String polarHrFilePath, Runnable onComplete) {
         new Thread(() -> {
             boolean dialogShown = false;
             try {
                 if (dataFilePath != null) {
                     File dataFile = new File(dataFilePath);
+                    File polarHrFile = (polarHrFilePath != null) ? new File(polarHrFilePath) : null;
                     if (dataFile.exists()) {
-                        File outFile = TelemetryInterpolator.interpolateAndGenerateFit(context, dataFile);
+                        File outFile = TelemetryInterpolator.interpolateAndGenerateFit(context, dataFile, polarHrFile);
                         if (outFile != null && outFile.exists()) {
                             final String finalFileName = outFile.getName();
                             final byte[] fitPayload = java.nio.file.Files.readAllBytes(outFile.toPath());

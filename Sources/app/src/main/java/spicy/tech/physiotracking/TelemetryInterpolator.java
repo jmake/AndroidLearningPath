@@ -21,6 +21,10 @@ public class TelemetryInterpolator {
     }
 
     public static File interpolateAndGenerateFit(Context context, File dataFile) {
+        return interpolateAndGenerateFit(context, dataFile, null);
+    }
+
+    public static File interpolateAndGenerateFit(Context context, File dataFile, File polarHrFile) {
         try {
             if (dataFile == null || !dataFile.exists()) return null;
 
@@ -50,7 +54,7 @@ public class TelemetryInterpolator {
             }
 
             TreeMap<Long, Double> polarHrSamples = new TreeMap<>();
-            findAndParsePolarHr(parentDir, concept2StartMs, polarHrSamples);
+            findAndParsePolarHr(parentDir, polarHrFile, concept2StartMs, polarHrSamples);
 
             if (c2Samples.isEmpty() && polarHrSamples.isEmpty()) return null;
 
@@ -104,7 +108,7 @@ public class TelemetryInterpolator {
 
     private static long extractTimestampFromFilename(String filename) {
         try {
-            String clean = filename.replace(".txt", "");
+            String clean = filename.toLowerCase().replace("_hr.txt", "").replace(".txt", "");
             String[] parts = clean.split("_");
             return Long.parseLong(parts[parts.length - 1]);
         } catch (Exception e) {
@@ -170,30 +174,32 @@ public class TelemetryInterpolator {
         } catch (Exception ignored) {}
     }
 
-    private static void findAndParsePolarHr(File dir, long targetStartMs, TreeMap<Long, Double> map) {
-        if (dir == null || !dir.exists()) return;
-        File[] files = dir.listFiles((d, name) -> name.endsWith("_HR.txt"));
-        if (files == null) return;
-
-        File bestFile = null;
-        long minDiff = Long.MAX_VALUE;
-
-        for (File f : files) {
-            long fileStartMs = extractTimestampFromFilename(f.getName());
-            if (fileStartMs > 0) {
-                long diff = Math.abs(fileStartMs - targetStartMs);
-                if (diff < minDiff && diff < 300000L) { // Within 5 minutes window
-                    minDiff = diff;
-                    bestFile = f;
+    private static void findAndParsePolarHr(File dir, File explicitFile, long targetStartMs, TreeMap<Long, Double> map) {
+        File bestFile = explicitFile;
+        if (bestFile == null || !bestFile.exists()) {
+            bestFile = null;
+            if (dir != null && dir.exists()) {
+                File[] files = dir.listFiles((d, name) -> name.toLowerCase().endsWith("_hr.txt"));
+                if (files != null) {
+                    long minDiff = Long.MAX_VALUE;
+                    for (File f : files) {
+                        long fileStartMs = extractTimestampFromFilename(f.getName());
+                        if (fileStartMs > 0) {
+                            long diff = Math.abs(fileStartMs - targetStartMs);
+                            if (diff < minDiff && diff < 300000L) {
+                                minDiff = diff;
+                                bestFile = f;
+                            }
+                        }
+                    }
+                    if (bestFile == null && files.length > 0) {
+                        bestFile = files[0];
+                    }
                 }
             }
         }
 
-        if (bestFile == null && files.length > 0) {
-            bestFile = files[0];
-        }
-
-        if (bestFile != null) {
+        if (bestFile != null && bestFile.exists()) {
             long polarStartMs = extractTimestampFromFilename(bestFile.getName());
             if (polarStartMs <= 0) polarStartMs = targetStartMs;
 

@@ -36,6 +36,10 @@ public abstract class PolarManagerBase {
         this.viewAccColor = view;
     }
 
+    public String getHrLoggerFilePath() {
+        return hrLogger != null ? hrLogger.getFilePath() : null;
+    }
+
     public PolarManagerBase(Context context) {
         this.context = context;
 

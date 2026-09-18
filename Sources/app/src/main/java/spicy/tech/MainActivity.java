@@ -40,6 +40,7 @@ public class MainActivity extends ComponentActivity {
         polarUIController.onCreate();
         
         concept2UIController = new Concept2UIController(this);
+        concept2UIController.setPolarUIController(polarUIController);
         concept2UIController.onCreate();
         
         aiSpeechUIController = new spicy.tech.aispeech.AISpeechUIController(this);
