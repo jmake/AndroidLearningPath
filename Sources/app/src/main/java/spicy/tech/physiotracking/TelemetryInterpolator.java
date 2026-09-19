@@ -18,6 +18,8 @@ public class TelemetryInterpolator {
         public double speed = -1;
         public double power = -1;
         public double hr = -1;
+        public int strokeState = -1;
+        public double strokeCycleDurationSec = -1;
     }
 
     public static File interpolateAndGenerateFit(Context context, File dataFile) {
@@ -157,6 +159,9 @@ public class TelemetryInterpolator {
                     long ts = startMs + (long) (relSec * 1000.0);
                     RawSample sample = map.computeIfAbsent(ts, k -> new RawSample());
                     sample.speed = speed;
+                    if (parts.length >= 7) {
+                        try { sample.strokeState = Integer.parseInt(parts[6].trim()); } catch (Exception ignored) {}
+                    }
                     if (hr > 0 && hr < 255) {
                         sample.hr = hr;
                     }
@@ -176,6 +181,13 @@ public class TelemetryInterpolator {
                     long ts = startMs + (long) (relSec * 1000.0);
                     RawSample sample = map.computeIfAbsent(ts, k -> new RawSample());
                     sample.power = power;
+                    if (parts.length >= 5) {
+                        try {
+                            double driveTime = Double.parseDouble(parts[3].trim());
+                            double recoveryTime = Double.parseDouble(parts[4].trim());
+                            sample.strokeCycleDurationSec = driveTime + recoveryTime;
+                        } catch (Exception ignored) {}
+                    }
                 }
             }
         } catch (Exception ignored) {}
@@ -261,8 +273,13 @@ public class TelemetryInterpolator {
         }
 
         if (floor == null && ceiling == null) return 0;
+        if (floor != null && (floor.getValue().speed == 0 || floor.getValue().strokeState == 0)) return 0;
+        if (ceiling == null && floor != null) {
+            double strokeSec = floor.getValue().strokeCycleDurationSec > 0 ? floor.getValue().strokeCycleDurationSec : 3.0;
+            if (targetMs > floor.getKey() + (long) (strokeSec * 1000.0)) return 0;
+            return floor.getValue().speed;
+        }
         if (floor == null) return ceiling.getValue().speed;
-        if (ceiling == null) return floor.getValue().speed;
         if (floor.getKey().equals(ceiling.getKey())) return floor.getValue().speed;
 
         double factor = (double) (targetMs - floor.getKey()) / (ceiling.getKey() - floor.getKey());
@@ -282,8 +299,13 @@ public class TelemetryInterpolator {
         }
 
         if (floor == null && ceiling == null) return 0;
+        if (floor != null && (floor.getValue().speed == 0 || floor.getValue().strokeState == 0)) return 0;
+        if (floor != null) {
+            double strokeSec = floor.getValue().strokeCycleDurationSec > 0 ? floor.getValue().strokeCycleDurationSec : 3.0;
+            if (targetMs > floor.getKey() + (long) (strokeSec * 1000.0)) return 0;
+        }
+        if (ceiling == null && floor != null) return floor.getValue().power;
         if (floor == null) return ceiling.getValue().power;
-        if (ceiling == null) return floor.getValue().power;
         if (floor.getKey().equals(ceiling.getKey())) return floor.getValue().power;
 
         double factor = (double) (targetMs - floor.getKey()) / (ceiling.getKey() - floor.getKey());
