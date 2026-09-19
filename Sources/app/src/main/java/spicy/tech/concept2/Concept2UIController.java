@@ -31,6 +31,7 @@ public class Concept2UIController {
         TextView concept2TimeView = activity.findViewById(R.id.concept2_time_id);
         TextView concept2DistanceView = activity.findViewById(R.id.concept2_distance_id);
         concept2Connection.onCreate(concept2LoggerView, concept2TimeView, concept2DistanceView);
+        concept2Connection.getConcept2Manager().setContext(activity);
         
         Button concept2ScanButton = activity.findViewById(R.id.concept2_scan_id);
         DeviceScannerUI concept2ScannerUI = new DeviceScannerUI(activity, concept2Connection, concept2ScanButton);

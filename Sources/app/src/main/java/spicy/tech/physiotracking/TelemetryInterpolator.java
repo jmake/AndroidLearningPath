@@ -77,11 +77,18 @@ public class TelemetryInterpolator {
             formatter.initialize("Indoor Rowing", minMs);
 
             long stepMs = 1000L;
+            double lastLapDistance = 0;
             for (long currentMs = minMs; currentMs <= maxMs; currentMs += stepMs) {
                 double dist = interpolateDistance(c2Samples, currentMs);
                 double speed = interpolateSpeed(c2Samples, currentMs);
                 double power = interpolatePower(c2Samples, currentMs);
                 double hr = interpolateHr(polarHrSamples, c2Samples, currentMs);
+
+                if (dist - lastLapDistance >= 250.0 && currentMs > minMs) {
+                    formatter.newLap(currentMs);
+                    lastLapDistance = dist;
+                    Log.i(TAG, "Marked 250m FIT lap at distance: " + dist + "m, time: " + currentMs);
+                }
 
                 formatter.format(currentMs, (int) Math.round(hr), (int) Math.round(power), dist, speed);
             }

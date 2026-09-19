@@ -67,12 +67,65 @@ public class Concept2Manager {
         }
     }
 
-    public void addRawData(long timestamp, double timeElapsed, double distance) {
+    public enum ActivityState { IDLE, START, ROWING, PAUSE, RESUME }
+    private ActivityState currentState = ActivityState.IDLE;
+    private double lastDistance = 0;
+    private android.content.Context context;
+
+    public void setContext(android.content.Context context) {
+        this.context = context;
+    }
+
+    public synchronized void addRawData(long timestamp, double timeElapsed, double distance) {
         timeBuffer.addData((float) timeElapsed, (float) timeElapsed);
         distanceBuffer.addData((float) timeElapsed, (float) distance);
+        
+        checkStateTransition(distance);
+        
         if (drawListener != null) {
             drawListener.requestDraw();
         }
+    }
+
+    private void checkStateTransition(double currentDistance) {
+        double delta = currentDistance - lastDistance;
+        lastDistance = currentDistance;
+
+        ActivityState newState = currentState;
+        String reason = "";
+
+        if (currentState == ActivityState.IDLE) {
+            if (currentDistance > 0 && delta > 0) {
+                newState = ActivityState.START;
+                reason = "Distance accumulation initiated";
+            }
+        } else if (currentState == ActivityState.START || currentState == ActivityState.RESUME || currentState == ActivityState.ROWING) {
+            if (delta == 0 && currentDistance > 0) {
+                newState = ActivityState.PAUSE;
+                reason = "Distance stationary";
+            } else if (delta > 0) {
+                newState = ActivityState.ROWING;
+            }
+        } else if (currentState == ActivityState.PAUSE) {
+            if (delta > 0) {
+                newState = ActivityState.RESUME;
+                reason = "Distance accumulation resumed";
+            }
+        }
+
+        if (newState != currentState && newState != ActivityState.ROWING) {
+            currentState = newState;
+            showPopupNotification(currentState.name(), reason);
+        } else {
+            currentState = newState;
+        }
+    }
+
+    private void showPopupNotification(String stateName, String conditionReason) {
+        if (context == null) return;
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            android.widget.Toast.makeText(context, "Concept2 State: " + stateName + " (" + conditionReason + ")", android.widget.Toast.LENGTH_SHORT).show();
+        });
     }
 
     public synchronized void addPaceData(double timeElapsed, double pace) {
