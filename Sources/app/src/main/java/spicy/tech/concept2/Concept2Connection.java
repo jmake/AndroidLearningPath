@@ -185,7 +185,7 @@ public class Concept2Connection implements DeviceConnection {
                 Log.d(TAG, "Decoded -> timeElapsed: " + timeElapsed + "s, distance: " + distance + "m");
                 long currentMillis = System.currentTimeMillis();
                 double relativeTime = getRelativeTimeSeconds();
-                dataLogger.writeArray(new double[]{relativeTime, timeElapsed, distance});
+                dataLogger.writeArray(new double[]{relativeTime, timeElapsed, distance, char0031.strokeState});
                 concept2Manager.addRawData(currentMillis, timeElapsed, distance);
                 concept2Manager.addStrokeStateData(timeElapsed, char0031.strokeState);
 

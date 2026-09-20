@@ -20,6 +20,7 @@ public class TelemetryInterpolator {
         public double hr = -1;
         public int strokeState = -1;
         public double strokeCycleDurationSec = -1;
+        public double strokeRate = -1;
     }
 
     public static File interpolateAndGenerateFit(Context context, File dataFile) {
@@ -85,6 +86,8 @@ public class TelemetryInterpolator {
                 double speed = interpolateSpeed(c2Samples, currentMs);
                 double power = interpolatePower(c2Samples, currentMs);
                 double hr = interpolateHr(polarHrSamples, c2Samples, currentMs);
+                int strokeState = interpolateStrokeState(c2Samples, currentMs);
+                double spm = interpolateStrokeRate(c2Samples, currentMs);
 
                 if (dist - lastLapDistance >= 250.0 && currentMs > minMs) {
                     formatter.newLap(currentMs);
@@ -92,7 +95,13 @@ public class TelemetryInterpolator {
                     Log.i(TAG, "Marked 250m FIT lap at distance: " + dist + "m, time: " + currentMs);
                 }
 
-                formatter.format(currentMs, (int) Math.round(hr), (int) Math.round(power), dist, speed);
+                if (speed == 0) {
+                    power = 0;
+                    strokeState = 0;
+                    spm = 0;
+                }
+
+                formatter.format(currentMs, (int) Math.round(hr), (int) Math.round(power), dist, speed, strokeState, (int) Math.round(spm));
             }
 
             byte[] fitPayload = formatter.getFileFooter();
@@ -136,6 +145,9 @@ public class TelemetryInterpolator {
                     long ts = startMs + (long) (relSec * 1000.0);
                     RawSample sample = map.computeIfAbsent(ts, k -> new RawSample());
                     sample.distance = dist;
+                    if (parts.length >= 4) {
+                        try { sample.strokeState = Integer.parseInt(parts[3].trim()); } catch (Exception ignored) {}
+                    }
                 }
             }
         } catch (Exception ignored) {}
@@ -148,6 +160,7 @@ public class TelemetryInterpolator {
                 String[] parts = line.split(",");
                 if (parts.length >= 6) {
                     double relSec = Double.parseDouble(parts[0].trim());
+                    double spm = Double.parseDouble(parts[1].trim());
                     double speed = Double.parseDouble(parts[2].trim());
                     double hr = Double.parseDouble(parts[4].trim());
                     double paceSec = Double.parseDouble(parts[5].trim());
@@ -159,6 +172,7 @@ public class TelemetryInterpolator {
                     long ts = startMs + (long) (relSec * 1000.0);
                     RawSample sample = map.computeIfAbsent(ts, k -> new RawSample());
                     sample.speed = speed;
+                    sample.strokeRate = spm;
                     if (parts.length >= 7) {
                         try { sample.strokeState = Integer.parseInt(parts[6].trim()); } catch (Exception ignored) {}
                     }
@@ -352,5 +366,36 @@ public class TelemetryInterpolator {
         }
 
         return 0;
+    }
+
+    private static int interpolateStrokeState(TreeMap<Long, RawSample> map, long targetMs) {
+        if (map.isEmpty()) return 0;
+        Map.Entry<Long, RawSample> floor = map.floorEntry(targetMs);
+        if (floor != null && floor.getValue().strokeState >= 0) {
+            return floor.getValue().strokeState;
+        }
+        return 0;
+    }
+
+    private static double interpolateStrokeRate(TreeMap<Long, RawSample> map, long targetMs) {
+        if (map.isEmpty()) return 0;
+        Map.Entry<Long, RawSample> floor = map.floorEntry(targetMs);
+        Map.Entry<Long, RawSample> ceiling = map.ceilingEntry(targetMs);
+
+        while (floor != null && floor.getValue().strokeRate < 0) {
+            floor = map.lowerEntry(floor.getKey());
+        }
+        while (ceiling != null && ceiling.getValue().strokeRate < 0) {
+            ceiling = map.higherEntry(ceiling.getKey());
+        }
+
+        if (floor == null && ceiling == null) return 0;
+        if (floor != null && (floor.getValue().speed == 0 || floor.getValue().strokeState == 0)) return 0;
+        if (floor == null) return ceiling.getValue().strokeRate;
+        if (ceiling == null) return floor.getValue().strokeRate;
+        if (floor.getKey().equals(ceiling.getKey())) return floor.getValue().strokeRate;
+
+        double factor = (double) (targetMs - floor.getKey()) / (ceiling.getKey() - floor.getKey());
+        return floor.getValue().strokeRate + factor * (ceiling.getValue().strokeRate - floor.getValue().strokeRate);
     }
 }
